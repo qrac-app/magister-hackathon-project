@@ -1,0 +1,5 @@
+[install]
+# Use workspaces for monorepo support
+workspaces = true
+
+
