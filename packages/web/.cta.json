@@ -1,0 +1,22 @@
+{
+  "projectName": "web",
+  "mode": "file-router",
+  "typescript": true,
+  "tailwind": true,
+  "packageManager": "bun",
+  "addOnOptions": {},
+  "git": true,
+  "version": 1,
+  "framework": "react-cra",
+  "chosenAddOns": [
+    "biome",
+    "start",
+    "convex",
+    "shadcn",
+    "t3env",
+    "oRPC",
+    "tanstack-query",
+    "tanchat",
+    "store"
+  ]
+}
