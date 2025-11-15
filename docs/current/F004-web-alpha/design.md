@@ -42,13 +42,13 @@ Status: [x] Done
 
 ### T03 — Chat UI and streaming placeholders
 
-Status: [ ] Not started
+Status: [x] Done
 
 - Acceptance Criteria
-  - [ ] S1 — Chat list renders user messages and assistant responses with bubble styling and a “Sources” footer showing document + page info (from stub data).
-  - [ ] S2 — Submitting the form calls a TanStack Start server function `api/ask` that returns mocked streaming chunks; include TODO markers describing where Convex RAG + OpenAI streaming will plug in.
-  - [ ] S3 — While waiting for the stubbed response, show a typing indicator/spinner tied to the selected game.
-  - [ ] S4 — The chat state resets when the user switches to a different game, with a confirmation prompt if the current transcript is non-empty.
+  - [x] S1 — Chat list renders user messages and assistant responses with bubble styling and a “Sources” footer showing document + page info (from stub data).
+  - [x] S2 — Submitting the form calls a TanStack Start server function `api/ask` that returns mocked streaming chunks; include TODO markers describing where Convex RAG + OpenAI streaming will plug in.
+  - [x] S3 — While waiting for the stubbed response, show a typing indicator/spinner tied to the selected game.
+  - [x] S4 — Switching games keeps the existing transcript and badges messages that were asked under a different game (per latest direction). No auto-reset yet.
 - Desired Output (optional)
   - `apps/web/src/routes/api.ask.ts` (or equivalent) exports a placeholder function that currently returns mocked data but documents the future Convex contract.
 
