@@ -1,25 +1,25 @@
 {
   "version": 1,
   "modules": [
-    { "name": "web", "root": "apps/web", "purpose": "UI only; no business logic" },
-    { "name": "api", "root": "packages/api", "purpose": "HTTP/API orchestration; validation/auth" },
-    { "name": "core", "root": "packages/core", "purpose": "Pure domain logic; framework-free" },
-    { "name": "worker", "root": "packages/worker", "purpose": "Background jobs using core+db" },
-    { "name": "db", "root": "packages/db", "purpose": "Schema/migrations/data-access helpers" }
+    {
+      "name": "web",
+      "root": "packages/web",
+      "purpose": "End-user Web app (TanStack Start + Convex)"
+    },
+    {
+      "name": "admin",
+      "root": "packages/admin",
+      "purpose": "Admin app for magister operations"
+    }
   ],
   "allow": {
-    "core": [],
-    "api": ["core", "db"],
-    "web": ["core"],
-    "worker": ["core", "db"],
-    "db": []
+    "web": [],
+    "admin": []
   },
   "patterns": {
-    "webPages": "apps/web/**/page.{ts,tsx}",
-    "apiRoutes": "packages/api/**/route.{ts,tsx}",
-    "migrations": "packages/db/**/migrations/*.sql",
+    "webRoutes": "packages/web/src/router.tsx",
+    "adminRoutes": "packages/admin/src/router.tsx",
     "tests": "**/*.{test,spec}.{ts,tsx,js}",
-    "configs": "**/{package.json,tsconfig*.json}"
+    "configs": "**/{package.json,tsconfig*.json,bunfig.toml}"
   }
 }
-
