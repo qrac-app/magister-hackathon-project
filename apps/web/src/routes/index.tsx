@@ -1,9 +1,19 @@
+import { useMemo, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { AlertTriangle, MessageSquare } from 'lucide-react'
+
+import { useReadyGamesStub } from '@/data/readyGames'
 
 export const Route = createFileRoute('/')({ component: WebAlphaShell })
 
 function WebAlphaShell() {
+  const { games, defaultGame } = useReadyGamesStub()
+  const [selectedGameId, setSelectedGameId] = useState(defaultGame.id)
+  const selectedGame = useMemo(
+    () => games.find((game) => game.id === selectedGameId) ?? defaultGame,
+    [games, selectedGameId, defaultGame],
+  )
+
   return (
     <div className="min-h-[calc(100vh-72px)] bg-slate-950 text-white">
       <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-10">
@@ -39,7 +49,7 @@ function WebAlphaShell() {
             <div className="rounded-2xl border border-white/10 bg-slate-900/80 p-5">
               <h2 className="text-xl font-semibold">How this alpha works</h2>
               <ol className="mt-4 space-y-3 text-sm text-slate-300">
-                <li>1. Choose the ready game (coming in T02).</li>
+                <li>1. Choose a ready game below.</li>
                 <li>2. Ask a short rules question in the chat.</li>
                 <li>
                   3. Watch the answer stream in with citation chips so you can
@@ -51,6 +61,30 @@ function WebAlphaShell() {
                 <code className="rounded bg-slate-800 px-1">TODO(convex)</code>{' '}
                 markers before integrating backend calls.
               </p>
+            </div>
+
+            <div className="rounded-2xl border border-white/10 bg-slate-900/80 p-5 text-sm text-slate-300">
+              <p className="font-semibold text-white">Ready games</p>
+              <p className="text-slate-400">
+                Stubbed data before Convex integrations land. These entries map
+                to `gameTitles` + `gameEditions` records.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {games.map((game) => (
+                  <button
+                    key={game.id}
+                    type="button"
+                    onClick={() => setSelectedGameId(game.id)}
+                    className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                      selectedGameId === game.id
+                        ? 'border-cyan-400 bg-cyan-400/10 text-cyan-200'
+                        : 'border-white/20 text-slate-300 hover:border-cyan-400/40 hover:text-cyan-200'
+                    }`}
+                  >
+                    {game.title}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="rounded-2xl border border-white/10 bg-slate-900/80 p-5 text-sm text-slate-300">
@@ -74,6 +108,27 @@ function WebAlphaShell() {
                 </p>
                 <p className="text-sm text-cyan-100">
                   Real-time citations arriving soon
+                </p>
+              </div>
+            </div>
+            <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-white/10 bg-slate-900/60 p-4 sm:flex-row">
+              <img
+                src={selectedGame.coverImage}
+                alt={`${selectedGame.title} cover`}
+                className="h-28 w-full rounded-xl object-cover sm:w-32"
+              />
+              <div className="flex-1">
+                <p className="text-xs uppercase tracking-[0.4em] text-slate-400">
+                  Currently exploring
+                </p>
+                <h3 className="text-xl font-semibold text-white">
+                  {selectedGame.title}
+                </h3>
+                <p className="text-sm text-slate-300">
+                  {selectedGame.editionLabel} · {selectedGame.publisher}
+                </p>
+                <p className="mt-2 text-sm text-slate-400">
+                  {selectedGame.synopsis}
                 </p>
               </div>
             </div>
