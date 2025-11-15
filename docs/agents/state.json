@@ -1,8 +1,8 @@
 {
-  "plan_slug": "F001-single-game-foundations",
-  "current_role": "CODER",
+  "plan_slug": "F004-web-alpha",
+  "current_role": "PLANNER",
   "state": "handoff",
-  "branch": "feat/F001-single-game-foundations",
-  "msg": "[Planner] Feature kickoff ready\nBranch: feat/F001-single-game-foundations\nCurrent task: T02 — Define core Convex schema\nPath: docs/current/F001-single-game-foundations/design.md (authored)\nPlain-language Tasks & ACs included. Keep changes minimal; enforce Boundary Gate.",
-  "last_updated": "2025-11-15T00:00:00.000Z"
+  "branch": "feat/F004-web-alpha",
+  "msg": "[Planner] Feature kickoff ready\nBranch: feat/F004-web-alpha\nCurrent task: T01 — Web alpha app frame\nPath: docs/current/F004-web-alpha/design.md (authored)\nPlain-language Tasks & ACs included. Keep changes minimal; enforce Boundary Gate.",
+  "last_updated": "<NOW>"
 }
