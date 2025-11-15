@@ -8,10 +8,11 @@
   },
   "allowedPaths": [
     "apps/web",
-    "packages/core",
-    "packages/api",
-    "packages/db",
-    "packages/worker"
+    "convex",
+    "apps/core",
+    "apps/api",
+    "apps/db",
+    "apps/worker"
   ],
   "escalateIf": {
     "touchesPublicAPI": true,

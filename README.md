@@ -6,9 +6,10 @@ A Bun monorepo containing two Next.js applications: `admin` and `web`.
 
 ```
 magister/
-├── packages/
+├── apps/
 │   ├── admin/     # Admin dashboard (port 3001)
 │   └── web/       # Main web app (port 3000)
+├── convex/        # Shared Convex backend (schema, functions)
 ├── package.json   # Root workspace configuration
 └── bunfig.toml    # Bun configuration
 ```

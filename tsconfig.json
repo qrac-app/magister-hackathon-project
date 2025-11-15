@@ -15,10 +15,11 @@
     "isolatedModules": true,
     "incremental": true,
     "paths": {
-      "@/*": ["./packages/web/src/*"]
+      "@/*": ["./apps/web/src/*"],
+      "#convex/*": ["./convex/*"]
     }
   },
-  "include": ["packages/**/*"],
+  "include": ["apps/**/*", "convex/**/*"],
   "exclude": ["node_modules", ".next"]
 }
 

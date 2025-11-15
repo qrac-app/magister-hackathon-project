@@ -98,7 +98,7 @@ Legend: [x] done • [>] in progress • [ ] pending
 - Status: planned
 - Goal: Public but minimal alpha where you can pick one of the “ready” games (starting with 1, growing toward Top‑10), ask questions, and get streamed answers with citations.
 - Scope:
-  - Web UI skeleton in `packages/web`:
+  - Web UI skeleton in `apps/web`:
     - Single route `/` with simple header (logo + tagline).
     - Chat zone with text input and output panel.
     - Game selection via dropdown or chips for all games marked “ready” (no auto‑detect yet).
