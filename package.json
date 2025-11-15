@@ -5,7 +5,10 @@
   "workspaces": [
     "apps/*"
   ],
-  "scripts": {},
+  "scripts": {
+    "convex:dev": "bunx convex dev",
+    "convex:codegen": "bunx convex codegen"
+  },
   "devDependencies": {
     "@types/node": "^20.0.0",
     "typescript": "^5.0.0"
