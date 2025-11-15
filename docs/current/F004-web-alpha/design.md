@@ -15,7 +15,7 @@ Demonstrate the end-to-end web experience (game picker + chat + citation surface
 ## Tasks & Acceptance Criteria (T## with Scenario IDs)
 
 ### T01 — Web alpha app frame
-Status: [ ] Not started
+Status: [x] Done
 - Acceptance Criteria
   - [ ] S1 — Route `/` renders a responsive shell with header, tagline, and dedicated chat zone (no other routes or nav yet).
   - [ ] S2 — Layout components live under `apps/web/src` using existing TanStack Start patterns; no global state leaks outside this feature.
