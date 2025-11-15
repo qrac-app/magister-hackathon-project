@@ -14,10 +14,11 @@ Legend: [x] done • [>] in progress • [ ] pending
 ## v0 Cutline (public MVP, free, Top‑10 only)
 
 1. [ ] F001 - Single‑game foundations (backend & RAG)
-2. [ ] F002 - Top‑10 auto seeding (backend pipeline)
-3. [ ] F003 - Web Alpha (chat)
-4. [ ] F004 - Public Web MVP (web)
-5. [ ] F005 - Admin v0 (monitor & approve)
+2. [ ] F002 - Firecrawl integration (URL discovery)
+3. [ ] F003 - Top‑10 auto seeding (backend pipeline)
+4. [ ] F004 - Web Alpha (chat)
+5. [ ] F005 - Public Web MVP (web)
+6. [ ] F006 - Admin v0 (monitor & approve)
 
 ## F001 - Single‑game foundations (backend & RAG)
 
@@ -47,16 +48,42 @@ Legend: [x] done • [>] in progress • [ ] pending
 - Out of scope:
   - Top‑10 ingestion, Trigger.dev, BGG forums, Admin UI, Web UI, localization, rate limiting, waitlist, and billing.
 
-## F002 - Top‑10 auto seeding (backend pipeline)
+## F002 - Firecrawl integration (URL discovery)
 
 - Status: planned
-- Goal: Automatically ingest the remaining Top‑10 games by name, using the same backend pipeline as F001, and track failures.
+- Goal: Given a game name (and optional hints), use Firecrawl to automatically discover the key URLs for that game (publisher site, rules/resources pages, rulebook, BGG game page, and candidate forums) and persist them for later ingestion.
+- Scope:
+  - Firecrawl client integration:
+    - Configure and authenticate a Firecrawl client suitable for backend/Trigger.dev usage.
+    - Provide a small wrapper function (e.g., `discoverSourcesForGame(editionId, gameName, hints?)`) that encapsulates search + crawl parameters.
+  - URL discovery:
+    - For each game/edition, use Firecrawl’s search + crawl abilities to:
+      - Find the likely publisher site and rules/resources page(s) from the game name.
+      - Find official‑looking rulebook URLs (PDF or HTML).
+      - Find the BGG game page URL for that title.
+      - Optionally find candidate BGG forum URLs related to rules discussions.
+    - Receive a set of discovered URLs with metadata (content type, language hints, title/snippet).
+    - Classify candidates into broad types such as `publisher_home`, `rules_page`, `rulebook`, `bgg_game`, `bgg_forum`, or `other` based on URL patterns and Firecrawl metadata.
+  - Persistence:
+    - Store candidates in a dedicated collection (e.g., `sourceCandidates`) keyed by game/edition with fields like:
+      - `url`, `type` (`publisher_home` | `rules_page` | `rulebook` | `bgg_game` | `bgg_forum` | `other`), `confidence`, `title?`, `language?`, `discoveredAt`.
+    - Ensure candidates can be consumed later by:
+      - F003 (Top‑10 auto seeding) for automatic rulebook selection.
+      - F006+ (Admin / Forum features) for manual approval and forum scraping.
+- Out of scope:
+  - Actually ingesting rulebooks or forums into `documents`/`chunks`.
+  - Trigger.dev job orchestration, Admin UI for candidate review, and any Web UI changes.
+
+## F003 - Top‑10 auto seeding (backend pipeline)
+
+- Status: planned
+- Goal: Automatically ingest the remaining Top‑10 games by name, using F001’s ingest pipeline and F002’s Firecrawl discovery, and track failures.
 - Scope:
   - Trigger.dev job `seedInitialGameFromName(name, publisherId?)`:
-    - Resolve the given name to a BGG “thing” (id, images, metadata).
+    - Resolve the given name to a BGG “thing” (id, images, metadata) when possible.
     - Create `gameTitle` + `gameEdition` (base, `isCurrent=true`) for each new game.
-    - Use `publisher.rulesBaseUrl` when available, or the BGG game page URL, as Firecrawl starting points to find rulebook PDFs.
-    - For these initial seed games, automatically choose the highest‑confidence rulebook candidate (no admin approval yet).
+    - Call the F002 discovery wrapper with the game name (and any hints such as BGG id or known publisher info) so Firecrawl can find publisher, rulebook, and BGG URLs.
+    - For these initial seed games, automatically choose the highest‑confidence `rulebook` candidate from `sourceCandidates` (no admin approval yet).
     - Reuse `ingestRulebook(documentId)` from F001 to parse + chunk + embed and mark each edition as ready.
   - Failure handling:
     - If Firecrawl cannot find any suitable source, mark a simple `no_sources_found` state on the edition and log details.
@@ -66,7 +93,7 @@ Legend: [x] done • [>] in progress • [ ] pending
 - Out of scope:
   - Web UI, Admin UI, manual approval flows, BGG forum ingestion, retries, and waitlist.
 
-## F003 - Web Alpha (single‑page chat)
+## F004 - Web Alpha (single‑page chat)
 
 - Status: planned
 - Goal: Public but minimal alpha where you can pick one of the “ready” games (starting with 1, growing toward Top‑10), ask questions, and get streamed answers with citations.
@@ -88,10 +115,10 @@ Legend: [x] done • [>] in progress • [ ] pending
 - Out of scope:
   - Auto game detection, unknown‑game waitlist, localization, rate limiting, BGG forums, Admin UI, auth, and billing.
 
-## F004 - Public Web MVP (web)
+## F005 - Public Web MVP (web)
 
 - Status: planned
-- Goal: First real public MVP with auto game detection, unknown‑game waitlist, localization, rate limiting, and BGG forum context, still anonymous and free.
+- Goal: First real public MVP with auto game detection, unknown‑game waitlist, localization, rate limiting, and a polished user‑facing experience, still anonymous and free.
 - Scope:
   - Game auto‑detection and context UI:
     - Backend/LLM prompt to extract game name(s) from the user question and match against `games.name` / alt names.
@@ -106,11 +133,6 @@ Legend: [x] done • [>] in progress • [ ] pending
     - Simple i18n layer for EN/ES/DE/FR/IT covering core UI strings, labels, buttons, helpers, and errors.
     - Detect question language; translate non‑EN questions to English before RAG.
     - Generate English answers; translate back to the user’s language when needed, keeping citations and quoted rules in English.
-  - BGG forum integration (backend):
-    - Per‑game curated list of BGG threads (e.g., “Rules Questions”); store as `forumPosts` or similar collection with title, url, body, isOfficial?, helpfulnessScore?.
-    - Chunk and embed forum content as secondary context; clearly label in prompts so rulebooks > FAQs/errata > forums in precedence.
-    - Use where rulebook retrieval is weak or for obscure edge‑case questions.
-    - If BGG ToS become an issue, swap to publisher FAQs/errata with the same Web UX.
   - Rate limiting & hardening:
     - Basic per‑IP or per‑session rate limiting at the edge (e.g., Cloudflare): X requests/minute and Y per day.
     - Friendly UX when capped; graceful fallback messaging for upstream failures (OpenAI, Workers AI, Convex).
@@ -119,9 +141,9 @@ Legend: [x] done • [>] in progress • [ ] pending
     - Simple feedback entry point (link or `/feedback` route) explaining early launch.
     - Static contact email (e.g., `hello@magister.app`) and optional “Was this answer wrong?” link routing users there.
 - Out of scope:
-  - Auth, Admin UI, paywall/billing, retry/bump‑priority controls, and automated ingestion scheduling.
+  - Auth, Admin UI, paywall/billing, retry/bump‑priority controls, automated ingestion scheduling, and forum ingestion (owned by F006).
 
-## F005 - Admin v0 (monitor & approve)
+## F006 - Admin v0 (monitor & approve)
 
 - Status: planned
 - Goal: Barebones Admin app so devs/ops can see ingestion status and queues without living in the Convex dashboard.
@@ -148,7 +170,7 @@ Legend: [x] done • [>] in progress • [ ] pending
 - Out of scope:
   - Advanced admin mutations, audit logs UI, webhooks history, retries, manual game creation forms, and any public‑facing admin features.
 
-## F006 - Forum v1 (curated community context)
+## F007 - Forum v1 (curated community context)
 
 - Status: planned
 - Goal: Ingest a small, curated set of forum threads per game as clearly labeled, lower‑priority context for edge cases and ambiguous rules.
@@ -165,7 +187,7 @@ Legend: [x] done • [>] in progress • [ ] pending
 - Out of scope:
   - Complex consensus heuristics, special forum ranking logic beyond basic scoring, and additional Admin UI beyond selection + status display.
 
-## F007 - Retries & manual add
+## F008 - Retries & manual add
 
 - Status: planned
 - Goal: Provide basic controls to retry failed ingests and manually add new games into the pipeline.
@@ -181,11 +203,12 @@ Legend: [x] done • [>] in progress • [ ] pending
 ## Suggested execution order
 
 - Ship F001 (single‑game foundations) to ingest and answer rules for one chosen game.
-- Ship F002 (Top‑10 auto seeding) to scale the backend pipeline to the remaining seed games.
-- Ship F003 (Web Alpha) with manual game selection and basic citations over the “ready” games.
-- Layer F004 (Public Web MVP) features once alpha is stable: auto game detection, waitlist, localization, rate limiting, and BGG forums.
-- Ship F005 (Admin v0) to give devs a minimal operational dashboard with approve/start flows.
-- Consider F006 (Forum v1) and F007 (Retries & manual add) as v1+ enhancements after the public MVP is live.
+- Ship F002 (Firecrawl integration) so the backend can discover rulebook and forum URLs automatically.
+- Ship F003 (Top‑10 auto seeding) to scale the backend pipeline to the remaining seed games.
+- Ship F004 (Web Alpha) with manual game selection and basic citations over the “ready” games.
+- Layer F005 (Public Web MVP) features once alpha is stable: auto game detection, waitlist, localization, and rate limiting.
+- Ship F006 (Admin v0) to give devs a minimal operational dashboard with approve/start flows.
+- Consider F007 (Forum v1) and F008 (Retries & manual add) as v1+ enhancements after the public MVP is live.
 
 Notes
 
