@@ -1,3 +1,4 @@
+import { createFileRoute } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 
@@ -54,14 +55,15 @@ const RESPONSES: Record<string, MockAnswer> = {
  * Cloudflare AI Gateway, streams tokens back, then stores the transcript in
  * `messages`.
  */
+const askInputSchema = z.object({
+  text: z.string().min(1),
+  gameId: z.string(),
+})
+
 export const askGameQuestion = createServerFn({ method: 'POST' })
-  .input(
-    z.object({
-      text: z.string().min(1),
-      gameId: z.string(),
-    }),
-  )
-  .handler(async ({ text, gameId }) => {
+  .inputValidator((input) => askInputSchema.parse(input))
+  .handler(async ({ data }) => {
+    const { text, gameId } = data
     // eslint-disable-next-line no-console
     console.info('[api/ask] mocked question received', { text, gameId })
 
@@ -83,4 +85,18 @@ export const askGameQuestion = createServerFn({ method: 'POST' })
 
     return answer
   })
+
+export const Route = createFileRoute('/api/ask')({
+  server: {
+    handlers: {
+      POST: async ({ request }) => {
+        const body = await request.json()
+        const result = await askGameQuestion({ data: body })
+        return new Response(JSON.stringify(result), {
+          headers: { 'Content-Type': 'application/json' },
+        })
+      },
+    },
+  },
+})
 

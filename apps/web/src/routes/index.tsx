@@ -76,8 +76,10 @@ function WebAlphaShell() {
 
     try {
       const response = await askGameQuestion({
-        gameId: selectedGame.id,
-        text,
+        data: {
+          gameId: selectedGame.id,
+          text,
+        },
       })
 
       for (const chunk of response.chunks) {
