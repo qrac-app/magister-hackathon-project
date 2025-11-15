@@ -1,8 +1,8 @@
 {
-  "plan_slug": null,
-  "current_role": "PLANNER",
-  "state": "init",
-  "branch": null,
-  "msg": "Planner: initialize project policy files (commands.json, structure.rules.json) and docs/ROADMAP.md.",
-  "last_updated": "<NOW>"
+  "plan_slug": "F001-single-game-foundations",
+  "current_role": "CODER",
+  "state": "handoff",
+  "branch": "feat/F001-single-game-foundations",
+  "msg": "[Planner] Feature kickoff ready\nBranch: feat/F001-single-game-foundations\nCurrent task: T02 — Define core Convex schema\nPath: docs/current/F001-single-game-foundations/design.md (authored)\nPlain-language Tasks & ACs included. Keep changes minimal; enforce Boundary Gate.",
+  "last_updated": "2025-11-15T00:00:00.000Z"
 }
