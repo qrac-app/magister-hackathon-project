@@ -17,7 +17,12 @@ const loggedServerFunction = createServerFn({ method: "GET" }).middleware([
 
 const TODOS_FILE = 'todos.json'
 
-async function readTodos() {
+type Todo = {
+  id: number
+  name: string
+}
+
+async function readTodos(): Promise<Todo[]> {
   return JSON.parse(
     await fs.promises.readFile(TODOS_FILE, 'utf-8').catch(() =>
       JSON.stringify(
@@ -34,11 +39,11 @@ async function readTodos() {
 
 const getTodos = createServerFn({
   method: 'GET',
-}).handler(async () => await readTodos())
+}).handler(async (): Promise<Todo[]> => await readTodos())
 
 const addTodo = createServerFn({ method: 'POST' })
   .inputValidator((d: string) => d)
-  .handler(async ({ data }) => {
+  .handler(async ({ data }): Promise<Todo[]> => {
     const todos = await readTodos()
     todos.push({ id: todos.length + 1, name: data })
     await fs.promises.writeFile(TODOS_FILE, JSON.stringify(todos, null, 2))
@@ -73,12 +78,12 @@ function Home() {
       <div className="w-full max-w-2xl p-8 rounded-xl backdrop-blur-md bg-black/50 shadow-xl border-8 border-black/10">
         <h1 className="text-2xl mb-4">Start Server Functions - Todo Example</h1>
         <ul className="mb-4 space-y-2">
-          {todos?.map((t) => (
+          {todos?.map((todo) => (
             <li
-              key={t.id}
+              key={todo.id}
               className="bg-white/10 border border-white/20 rounded-lg p-3 backdrop-blur-sm shadow-md"
             >
-              <span className="text-lg text-white">{t.name}</span>
+              <span className="text-lg text-white">{todo.name}</span>
             </li>
           ))}
         </ul>

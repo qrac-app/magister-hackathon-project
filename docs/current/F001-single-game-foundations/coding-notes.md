@@ -11,6 +11,7 @@ Date: 2025-11-15 • Coder: Codex
 ## Summary
 
 - Defined the five single-game RAG collections (gameTitles, gameEditions, documents, chunks, messages) and kept the legacy `todos` table for demo routes; publisher metadata now lives on `gameTitles.publisherNames` so we can record multiple publishers without a separate collection.
+- Web demo tooling now type-checks standalone: added `vite-env.d.ts`, typed the TanStack demo routes (punk songs + server functions + Convex todo + oRPC mutation), and updated `apps/web/tsconfig.json` so shared Convex types resolve when running `tsc -p apps/web/tsconfig.json`.
 
 ## Doc updates needed
 
@@ -21,7 +22,9 @@ Date: 2025-11-15 • Coder: Codex
 - dev: `bun run -F web dev` (smoke-only; exited immediately)
 - test: `bun run -F web test` (fails: “No test files found” in apps/web)
 - lint: `bun run -F web lint`
-- typecheck: `bun x tsc --noEmit` (fails due to pre-existing admin/web demo issues: missing `routeTree.gen`, `import.meta.env` typing, sample demo routes)
+- typecheck:
+  - `bun x tsc --noEmit` (fails due to pre-existing admin-only demo issues)
+  - `bun x tsc --noEmit -p apps/web/tsconfig.json`
 
 ## Blockers & Resolutions
 
