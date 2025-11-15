@@ -213,4 +213,4 @@ Legend: [x] done • [>] in progress • [ ] pending
 Notes
 
 - Check the box at the feature line when the Reviewer marks it done.
-- Keep this file feature‑level; task details live temporarily in `docs/current/design.md` during active work.
+- Keep this file feature-level; task details live in `docs/current/F###-<feature>/design.md` during active work.
