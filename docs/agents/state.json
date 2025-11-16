@@ -1,9 +1,9 @@
 {
-  "plan_slug": "F001-single-game-foundations",
-  "current_role": "CODER",
+  "plan_slug": "F002-firecrawl-integration",
+  "current_role": "REVIEWER",
   "state": "handoff",
-  "branch": "feat/F001-single-game-foundations",
-  "msg": "[Planner] Task kickoff: T04 — Reducto-backed rulebook storage, parsing, and webhooks\nBranch: feat/F001-single-game-foundations\nPath: docs/current/F001-single-game-foundations/design.md (authored)\nPlain-language ACs/Test Plan included. Keep changes minimal; enforce Boundary Gate.",
+  "branch": "feat/F002-firecrawl-integration",
+  "msg": "[Coder] F002 implementation complete - ready for review\nBranch: feat/F002-firecrawl-integration\nCommit: 9c2feb5\n\nDeliverables:\n- packages/firecrawl: Complete SDK wrapper with board-game helpers\n- All T01-T04 acceptance criteria met\n- 5/5 tests passing, zero linter errors\n- Tested with Brass: Birmingham (BGG, cover, publisher, 4+ rulebooks found)\n- README with usage examples and Convex integration sketch\n\nReady for merge to main.",
   "autopilot": "off",
-  "last_updated": "2025-11-16T00:00:00.000Z"
+  "last_updated": "2025-11-16T18:45:00.000Z"
 }
