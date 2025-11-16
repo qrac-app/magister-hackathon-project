@@ -5,6 +5,7 @@ Internal admin dashboard for monitoring and approving game ingestion pipelines.
 ## Overview
 
 The Admin app provides:
+
 - **Authentication**: Simple email+password login with Convex sessions
 - **Queue View**: Monitor all game editions and their ingestion status
 - **Game Details**: View detailed progress, job timeline, and errors
@@ -54,6 +55,7 @@ npx convex run adminAuth:seedAdminUser \
 ```
 
 **Dev Credentials**:
+
 - Email: `admin@magister.local`
 - Password: `admin123`
 
@@ -75,6 +77,7 @@ npx convex run adminAuth:seedAdminUser \
 ```
 
 **Available roles**:
+
 - `admin` - Full access
 - `ops` - Operations access
 - `viewer` - Read-only access
@@ -132,6 +135,7 @@ npx convex run adminAuth:seedAdminUser \
 ### 3. Security Best Practices
 
 ✅ **DO**:
+
 - Use a cryptographically strong `ADMIN_SEED_SECRET` (32+ characters)
 - Use strong, unique passwords for each admin
 - Use real email addresses
@@ -140,6 +144,7 @@ npx convex run adminAuth:seedAdminUser \
 - Review admin access regularly
 
 ❌ **DON'T**:
+
 - Use dev credentials (`admin@magister.local`, `admin123`, `dev-secret-f006`)
 - Commit secrets to version control
 - Share the `ADMIN_SEED_SECRET` broadly
@@ -188,9 +193,10 @@ Admin routes using Convex mutations have `ssr: false` to prevent hook call error
 ```
 
 Use these aliases consistently for imports:
+
 ```typescript
-import { api } from '#convex/_generated/api'
-import { getSessionToken } from '@/lib/auth'
+import { api } from "#convex/_generated/api";
+import { getSessionToken } from "@/lib/auth";
 ```
 
 ### Convex Integration
