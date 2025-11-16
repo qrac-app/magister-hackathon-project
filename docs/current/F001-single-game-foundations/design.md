@@ -92,9 +92,9 @@ Date: 2025-11-15 • Planner
 
 ### T05 — Implement `ingestRulebook(documentId)` pipeline using Reducto output
 
-- Status: [~] In progress
+- Status: [x] Done
 - Acceptance Criteria
-  - [ ] S5 — `ingestRulebook(documentId)` populates Convex chunks with embeddings and marks the edition ready
+  - [x] S5 — `ingestRulebook(documentId)` populates Convex chunks with embeddings and marks the edition ready
     - Calling an ingest function like `ingestRulebook({ documentId })`:
       - Uses the Reducto integration from T04 (job identifiers, `pdf_url`, and parse result pointers) instead of downloading or storing the PDF directly in Convex.
       - Retrieves or receives the parsed rulebook from Reducto (handling both inline `FullResult` and presigned-URL `UrlResult`), and converts Reducto `ParseChunk` records into Convex `chunks` rows that include:
