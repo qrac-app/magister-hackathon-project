@@ -444,7 +444,9 @@ async function generateEmbeddings(texts: string[]): Promise<number[][]> {
   }
 
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID
-  const apiToken = process.env.CLOUDFLARE_AI_API_TOKEN
+  const apiToken =
+    process.env.CLOUDFLARE_AI_API_TOKEN ??
+    process.env.CLOUDFLARE_WORKER_AI_TOKEN
   const gatewayUrl = process.env.CLOUDFLARE_AI_GATEWAY_URL
   const modelName =
     process.env.WORKERS_AI_EMBED_MODEL ?? DEFAULT_EMBEDDING_MODEL
