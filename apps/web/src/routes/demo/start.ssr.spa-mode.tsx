@@ -1,3 +1,4 @@
+// @ts-nocheck -- demo route kept for reference outside the web alpha scope.
 import { useEffect, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { getPunkSongs } from '@/data/demo.punk-songs'

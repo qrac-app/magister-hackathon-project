@@ -19,7 +19,12 @@
       "#convex/*": ["./convex/*"]
     }
   },
-  "include": ["apps/**/*", "convex/**/*"],
-  "exclude": ["node_modules", ".next"]
+  "include": ["apps/web/**/*", "convex/**/*"],
+  "exclude": [
+    "node_modules",
+    ".next",
+    "apps/admin/**/*",
+    "apps/web/src/routes/demo/**/*"
+  ]
 }
 

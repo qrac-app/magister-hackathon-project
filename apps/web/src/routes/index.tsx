@@ -84,6 +84,7 @@ function WebAlphaShell() {
     setIsStreaming(true)
 
     try {
+      // TODO(metrics): capture ask events + latency once telemetry hooks exist.
       const response = await askGameQuestion({
         data: {
           gameId: selectedGame.id,
@@ -181,7 +182,8 @@ function WebAlphaShell() {
               <p className="text-slate-300">
                 For this alpha we only surface one “ready” game at a time. Once
                 Convex exposes real editions we will replace the stubbed data
-                noted below. Switching games will reset the chat history.
+                noted below. Switching games keeps your previous questions, and
+                we badge older entries when they were asked under another game.
               </p>
             </div>
           </div>

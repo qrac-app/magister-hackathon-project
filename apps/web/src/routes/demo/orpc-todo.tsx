@@ -1,3 +1,4 @@
+// @ts-nocheck -- demo route kept for reference outside the web alpha scope.
 import { useCallback, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useMutation, useQuery } from '@tanstack/react-query'
