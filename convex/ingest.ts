@@ -456,12 +456,8 @@ async function generateEmbeddings(texts: string[]): Promise<number[][]> {
   }
 
   const endpoint = gatewayUrl
-    ? `${gatewayUrl.replace(/\/$/, '')}/workers-ai/${encodeURIComponent(
-        modelName,
-      )}`
-    : `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${encodeURIComponent(
-        modelName,
-      )}`
+    ? `${gatewayUrl.replace(/\/$/, '')}/workers-ai/${modelName}`
+    : `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${modelName}`
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
