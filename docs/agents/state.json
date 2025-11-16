@@ -1,9 +1,9 @@
 {
-  "plan_slug": "F002-firecrawl-integration",
-  "current_role": "REVIEWER",
-  "state": "handoff",
-  "branch": "feat/F002-firecrawl-integration",
-  "msg": "[Coder] F002 implementation complete - ready for review\nBranch: feat/F002-firecrawl-integration\nCommit: 9c2feb5\n\nDeliverables:\n- packages/firecrawl: Complete SDK wrapper with board-game helpers\n- All T01-T04 acceptance criteria met\n- 5/5 tests passing, zero linter errors\n- Tested with Brass: Birmingham (BGG, cover, publisher, 4+ rulebooks found)\n- README with usage examples and Convex integration sketch\n\nReady for merge to main.",
+  "plan_slug": null,
+  "current_role": "PLANNER",
+  "state": "in_progress",
+  "branch": null,
+  "msg": "Determine which feature/task should be worked on next",
   "autopilot": "off",
-  "last_updated": "2025-11-16T18:45:00.000Z"
+  "last_updated": "2025-11-16T19:00:00.000Z"
 }
