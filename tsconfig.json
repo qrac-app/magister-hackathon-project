@@ -16,7 +16,8 @@
     "incremental": true,
     "paths": {
       "@/*": ["./apps/web/src/*"],
-      "#convex/*": ["./convex/*"]
+      "#convex/*": ["./convex/*"],
+      "convex/*": ["./node_modules/convex/*"]
     }
   },
   "include": ["apps/web/**/*", "convex/**/*"],
@@ -27,4 +28,3 @@
     "apps/web/src/routes/demo/**/*"
   ]
 }
-

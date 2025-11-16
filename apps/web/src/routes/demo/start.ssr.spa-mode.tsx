@@ -1,7 +1,7 @@
 // @ts-nocheck -- demo route kept for reference outside the web alpha scope.
 import { useEffect, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { getPunkSongs } from '@/data/demo.punk-songs'
+import { getPunkSongs, type PunkSong } from '@/data/demo.punk-songs'
 
 export const Route = createFileRoute('/demo/start/ssr/spa-mode')({
   ssr: false,
@@ -9,9 +9,7 @@ export const Route = createFileRoute('/demo/start/ssr/spa-mode')({
 })
 
 function RouteComponent() {
-  const [punkSongs, setPunkSongs] = useState<
-    Awaited<ReturnType<typeof getPunkSongs>>
-  >([])
+  const [punkSongs, setPunkSongs] = useState<PunkSong[]>([])
 
   useEffect(() => {
     getPunkSongs().then(setPunkSongs)
