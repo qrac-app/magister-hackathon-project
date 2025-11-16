@@ -106,11 +106,22 @@ Date: 2025-11-15 • Planner
 - Desired Output (optional)
   - An `ingestRulebook` function (Convex action or script) that can be triggered for the Game #1 document and leaves Convex in a state where chunks + embeddings are present and the edition is marked ready, relying on Reducto for storage/parsing and Workers AI for embeddings.
 
-### T06 — Implement `askGameQuestion({ editionId, question })` with minimal logging
+### T06 — Add OpenAI client abstraction for backend/web use
 
 - Status: [ ] Not started
 - Acceptance Criteria
-  - [ ] S6 — `askGameQuestion({ editionId, question })` returns an answer with citations and logs basic telemetry
+  - [ ] S6 — A shared OpenAI helper exists for server-side requests
+    - Provides a single function that wraps the Vercel AI SDK (or similar) for calling OpenAI with configurable models/temperature.
+    - Reads API keys from environment variables and supports both streaming and non-streaming modes.
+    - Includes basic error handling and retries so upstream code doesn’t need to reimplement request plumbing.
+- Desired Output (optional)
+  - Package or module with TypeScript types/tests documenting how Convex/web code should import the helper.
+
+### T07 — Implement `askGameQuestion({ editionId, question })` with minimal logging
+
+- Status: [ ] Not started
+- Acceptance Criteria
+  - [ ] S7 — `askGameQuestion({ editionId, question })` returns an answer with citations and logs basic telemetry
     - Given an `editionId` that has `isRulesReady = true` and an English `question`:
       - The backend function performs vector search over `chunks` scoped to that edition to pick relevant rulebook chunks.
       - It calls OpenAI via the Cloudflare AI Gateway with a prompt that:
@@ -118,9 +129,6 @@ Date: 2025-11-15 • Planner
         - Asks for a concise ruling followed by citations.
       - The function returns a structured payload such as:
         - `{ ruling, answer, citations: [{ documentTitle, pageStart, pageEnd?, sectionPath? }] }`.
-    - Each call to `askGameQuestion` inserts a log/message entry that captures at least:
-      - `editionId`, `question`, `createdAt`.
-      - Basic telemetry such as `latencyMs`, `tokensIn`, `tokensOut` (values can be approximated; they do not need to be exact).
     - For a small set of basic rules questions (chosen manually), the responses are internally verified to have:
       - No glaring rule mistakes based on the actual rulebook.
       - At least one citation pointing to the correct rulebook and plausible page(s).
