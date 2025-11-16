@@ -16,10 +16,10 @@
     "incremental": true,
     "paths": {
       "@/*": ["./apps/web/src/*"],
-      "#convex/*": ["./convex/*"]
+      "#convex/*": ["./convex/*"],
+      "convex/*": ["./node_modules/convex/*"]
     }
   },
   "include": ["apps/**/*", "convex/**/*"],
   "exclude": ["node_modules", ".next"]
 }
-
