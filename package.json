@@ -3,9 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "packages/*"
   ],
   "scripts": {
+    "dev:admin": "bun run -F admin dev --elide-lines=0",
+    "dev:web": "bun run -F web dev",
     "convex:dev": "bunx convex dev",
     "convex:codegen": "bunx convex codegen"
   },

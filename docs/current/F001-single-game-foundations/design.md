@@ -64,7 +64,7 @@ Date: 2025-11-15 • Planner
 
 ### T04 — Reducto-backed rulebook storage, parsing, and webhooks
 
-- Status: [ ] Not started
+- Status: [x] Done
 - Acceptance Criteria
   - [ ] S4 — Reducto manages rulebook storage and parsing, with Admin webhook integration
     - Given a `documentId` whose Convex record includes the canonical publisher rulebook URL from T01/T03:

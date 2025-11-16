@@ -1,26 +1,34 @@
-import { createEnv } from '@t3-oss/env-core'
-import { z } from 'zod'
+import { createEnv } from "@t3-oss/env-core";
+import { z } from "zod";
 
 export const env = createEnv({
   server: {
     SERVER_URL: z.string().url().optional(),
+    REDUCTO_WEBHOOK_SECRET: z.string().min(1),
+    REDUCTO_API_KEY: z.string().min(1),
   },
 
   /**
    * The prefix that client-side variables must have. This is enforced both at
    * a type-level and at runtime.
    */
-  clientPrefix: 'VITE_',
+  clientPrefix: "VITE_",
 
   client: {
     VITE_APP_TITLE: z.string().min(1).optional(),
+    VITE_CONVEX_URL: z.string().url().optional(),
+    VITE_SENTRY_DSN: z.string(),
   },
 
   /**
    * What object holds the environment variables at runtime. This is usually
    * `process.env` or `import.meta.env`.
    */
-  runtimeEnv: import.meta.env,
+  runtimeEnv: {
+    ...import.meta.env,
+    REDUCTO_WEBHOOK_SECRET: process.env.REDUCTO_WEBHOOK_SECRET,
+    REDUCTO_API_KEY: process.env.REDUCTO_API_KEY,
+  },
 
   /**
    * By default, this library will feed the environment variables directly to
@@ -36,4 +44,4 @@ export const env = createEnv({
    * explicitly specify this option as true.
    */
   emptyStringAsUndefined: true,
-})
+});

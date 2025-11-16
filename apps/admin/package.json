@@ -20,6 +20,7 @@
     "@orpc/server": "^1.7.5",
     "@orpc/tanstack-query": "^1.7.5",
     "@orpc/zod": "^1.7.5",
+    "@magister/reducto": "workspace:*",
     "@sentry/tanstackstart-react": "^10.22.0",
     "@t3-oss/env-core": "^0.13.8",
     "@tailwindcss/vite": "^4.0.6",

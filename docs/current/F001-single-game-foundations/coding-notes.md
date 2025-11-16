@@ -18,15 +18,25 @@ Date: 2025-11-15 • Coder: Codex
 - Step 4: Attempt to run `convex codegen` (or note the missing config) and document how to run the seed once Convex is configured.
 - Step 5: Run `bun x tsc --noEmit` for regression coverage and capture any pre-existing failures.
 
+**T04**
+
+- Step 1: Generalize the Convex parsing module (rename to `rulebookParsing.ts`) and refactor the Reducto action/mutation pair so actions handle network/file I/O while internal mutations handle DB writes.
+- Step 2: Update the Convex action to call Reducto with the registered Svix webhook metadata and persist job identifiers through new internal helpers.
+- Step 3: Add the Admin webhook route that validates Svix signatures, downloads presigned results when needed, and forwards the payload into Convex via the new action.
+- Step 4: Re-run `bun run convex:codegen` to refresh generated APIs and verify the Convex build, then capture the current admin typecheck status.
+
 ## Summary
 
 - Defined the five single-game RAG collections (gameTitles, gameEditions, documents, chunks, messages) and kept the legacy `todos` table for demo routes; publisher metadata now lives on `gameTitles.publisherNames` so we can record multiple publishers without a separate collection.
 - Web demo tooling now type-checks standalone: added `vite-env.d.ts`, typed the TanStack demo routes (punk songs + server functions + Convex todo + oRPC mutation), and updated `apps/web/tsconfig.json` so shared Convex types resolve when running `tsc -p apps/web/tsconfig.json`.
 - Added a Convex `seedGame` mutation (`convex/seed.ts`) with helpers that slugify the title, upsert the game/edition/document rows, and return the created IDs; Convex is now configured so we successfully ran `seedGame` for Catan once (title/edition/document IDs logged below) and the mutation is ready for reruns.
+- Implemented the rulebook parsing service (`convex/rulebookParsing.ts`): the Reducto start action now reads secrets from `process.env`, calls `parse_async`, and records identifiers via internal mutations, while the webhook-recording action stores inline results in Convex storage before marking the document/edition status.
+- Added `POST /api/webhooks/reducto` in the Admin app to verify Svix headers (`REDUCTO_WEBHOOK_SECRET`), fetch presigned Reducto results when provided, and invoke the Convex action with the normalized payload so downstream ingest work has persistent artifacts.
 
 ## Doc updates needed
 
 - Document the Convex flow (`bun run convex:dev`, `bun run convex:codegen`, and `bunx convex run seed:seedGame ...`) so future devs can seed additional titles without rediscovering the commands.
+- Capture the new secret surface (`REDUCTO_WEBHOOK_SECRET` + Convex webhook URL expectations) in the env/onboarding docs so Admin deploys know to supply both `VITE_CONVEX_URL` and the Svix secret.
 
 ## Commands used
 
@@ -39,10 +49,12 @@ Date: 2025-11-15 • Coder: Codex
 - other:
   - `bun run convex:codegen` (requires Convex deployment configuration; now available)
   - `CONVEX_DEPLOYMENT=dev:festive-lemming-608 bunx convex run seed:seedGame '{ "title": "Catan", "publisherNames": ["Catan Studio"], "rulebookUrl": "https://www.catan.com/sites/default/files/2025-03/CN3081%20CATAN%E2%80%93The%20Game%20Rulebook%20secure%20%281%29.pdf" }'`
+  - `bun run convex:codegen` (rerun after rulebook parsing changes; succeeds)
+  - `bun x tsc --noEmit -p apps/admin/tsconfig.json` (fails because the TanStack Start demo routes still lack generated `routeTree` + convex bindings—pre-existing in the template)
 
 ## Blockers & Resolutions
 
-- None.
+- B1: Admin `tsc -p apps/admin/tsconfig.json` fails due to scaffold/demo files (missing `routeTree.gen`, implicit anys, demo commands). Left untouched; noted failure reason above after attempting the command.
 
 ## Improvements / Follow-ups
 

@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as rulebookParsing from "../rulebookParsing.js";
 import type * as seed from "../seed.js";
 import type * as todos from "../todos.js";
 
@@ -18,6 +19,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  rulebookParsing: typeof rulebookParsing;
   seed: typeof seed;
   todos: typeof todos;
 }>;
