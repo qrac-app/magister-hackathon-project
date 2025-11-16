@@ -54,14 +54,14 @@ Status: [x] Done
 
 ### T04 — Citation + empty states polish
 
-Status: [ ] Not started
+Status: [x] Done
 
 - Acceptance Criteria
-  - [ ] S1 — Every assistant response surfaces at least one citation chip (document title + page range). This data is stubbed locally but uses the final UI components.
-  - [ ] S2 — Empty state copy encourages users to choose a game and ask a rules question; include hover guidelines for acceptable prompts.
-  - [ ] S3 — Error state (e.g., failed stub fetch) shows a lightweight banner explaining the alpha nature without reloading the page.
+  - [x] S1 — Every assistant response surfaces at least one citation chip (document title + page range). This data is stubbed locally but uses the final UI components.
+  - [x] S2 — Empty state copy encourages users to choose a game and ask a rules question; include hover guidelines for acceptable prompts.
+  - [x] S3 — Error state (e.g., failed stub fetch) shows a lightweight banner explaining the alpha nature without reloading the page.
 - Desired Output (optional)
-  - Citation components live in `apps/web/src/components/citations/` for reuse once backend integration lands.
+  - Citation components live in `apps/web/src/components/chat/CitationPanel.tsx` for reuse once backend integration lands.
 
 ## Optional Notes
 

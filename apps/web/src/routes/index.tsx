@@ -1,9 +1,17 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { AlertTriangle, MessageSquare, Loader2, Info, Sparkles } from 'lucide-react'
+import {
+  AlertTriangle,
+  MessageSquare,
+  Loader2,
+  Info,
+  Sparkles,
+  AlertCircle,
+} from 'lucide-react'
 
 import { useReadyGamesStub } from '@/data/readyGames'
 import { askGameQuestion } from '@/routes/api.ask'
+import { CitationPanel } from '@/components/chat/CitationPanel'
 
 export const Route = createFileRoute('/')({ component: WebAlphaShell })
 
@@ -42,6 +50,7 @@ function WebAlphaShell() {
   const scrollRef = useRef<HTMLDivElement>(null)
   const chatInputId = useId()
   const latestMessageId = messages.length
+  const [errorBanner, setErrorBanner] = useState<string | null>(null)
 
   useEffect(() => {
     if (!latestMessageId) return
@@ -107,6 +116,7 @@ function WebAlphaShell() {
             : message,
         ),
       )
+      setErrorBanner(null)
     } catch (error) {
       console.error(error)
       setMessages((prev) =>
@@ -121,6 +131,9 @@ function WebAlphaShell() {
             : message,
         ),
       )
+      setErrorBanner(
+        'The mocked alpha endpoint hiccuped. Please try again in a few seconds.',
+      )
     } finally {
       setIsStreaming(false)
     }
@@ -129,6 +142,24 @@ function WebAlphaShell() {
   return (
     <div className="min-h-[calc(100vh-72px)] bg-slate-950 text-white">
       <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-10">
+        {errorBanner && (
+          <div className="rounded-2xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-100">
+            <div className="flex items-start gap-2">
+              <AlertCircle className="h-4 w-4 flex-shrink-0 text-rose-300" />
+              <div className="flex-1">
+                <p className="font-semibold text-rose-50">Alpha limitation</p>
+                <p>{errorBanner}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setErrorBanner(null)}
+                className="text-xs uppercase tracking-[0.2em] text-rose-200"
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+        )}
         <section className="rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900 via-slate-900/70 to-indigo-900/40 p-8 shadow-2xl">
           <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-amber-400/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-amber-200">
             <AlertTriangle className="h-4 w-4" />
@@ -173,6 +204,14 @@ function WebAlphaShell() {
                 <code className="rounded bg-slate-800 px-1">TODO(convex)</code>{' '}
                 markers before integrating backend calls.
               </p>
+              <div className="mt-4 text-xs text-slate-400">
+                <p className="font-semibold text-slate-200">Helpful prompts</p>
+                <ul className="list-inside list-disc space-y-1">
+                  <li>“When does the game end?”</li>
+                  <li>“Explain how cathedrals change scoring.”</li>
+                  <li>“What’s the tie-breaker in Wingspan?”</li>
+                </ul>
+              </div>
             </div>
 
             <div className="rounded-2xl border border-white/10 bg-slate-900/80 p-5 text-sm text-slate-300">
@@ -349,7 +388,7 @@ function MessageBubble({
           </p>
         )}
         {message.citations && message.citations.length > 0 && (
-          <CitationList citations={message.citations} />
+          <CitationPanel citations={message.citations} />
         )}
       </div>
       {message.gameId !== selectedGameId && (
@@ -358,24 +397,6 @@ function MessageBubble({
           Asked while viewing {getGameLabel(message.gameId)}
         </div>
       )}
-    </div>
-  )
-}
-
-function CitationList({ citations }: { citations: Citation[] }) {
-  return (
-    <div className="mt-3 space-y-1 rounded-xl border border-white/10 bg-slate-950/40 p-3 text-xs text-slate-300">
-      <p className="font-semibold text-slate-200">Sources</p>
-      {citations.map((citation) => (
-        <div key={citation.id}>
-          <p className="text-slate-100">{citation.documentTitle}</p>
-          <p className="text-slate-400">
-            pp. {citation.pageStart}
-            {citation.pageEnd ? `–${citation.pageEnd}` : ''}
-          </p>
-          <p className="text-slate-500">“{citation.snippet}”</p>
-        </div>
-      ))}
     </div>
   )
 }
