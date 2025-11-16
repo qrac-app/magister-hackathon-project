@@ -1,5 +1,6 @@
 import {
   type CreateReductoClientOptions,
+  type ReductoJobDetails,
   type ReductoParseOverrides,
   type ReductoParseResponse,
   type StartParseOptions,
@@ -110,6 +111,27 @@ export function createReductoClient({
 
   return {
     startParse: submitParseRequest,
+    getJob: async (jobId: string): Promise<ReductoJobDetails> => {
+      if (!jobId) {
+        throw new Error('A Reducto job id is required')
+      }
+      const response = await fetchFn(
+        `${baseUrl.replace(/\/$/, '')}/job/${jobId}`,
+        {
+          method: 'GET',
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+          },
+        },
+      )
+      if (!response.ok) {
+        const text = await response.text()
+        throw new Error(
+          `Failed to fetch Reducto job ${jobId}: ${response.status} ${text}`,
+        )
+      }
+      return (await response.json()) as ReductoJobDetails
+    },
   }
 }
 

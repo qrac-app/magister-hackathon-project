@@ -92,7 +92,7 @@ Date: 2025-11-15 • Planner
 
 ### T05 — Implement `ingestRulebook(documentId)` pipeline using Reducto output
 
-- Status: [ ] Not started
+- Status: [~] In progress
 - Acceptance Criteria
   - [ ] S5 — `ingestRulebook(documentId)` populates Convex chunks with embeddings and marks the edition ready
     - Calling an ingest function like `ingestRulebook({ documentId })`:

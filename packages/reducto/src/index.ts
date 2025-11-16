@@ -12,6 +12,7 @@ export type {
   ReductoWebhookPayload,
   StartParseOptions,
   SvixHeaders,
+  ReductoJobDetails,
 } from './types'
 export {
   normalizeWebhookPayload,

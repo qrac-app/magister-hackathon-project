@@ -81,6 +81,15 @@ export type ReductoParseResponse = {
   result?: ReductoResultEnvelope
 }
 
+export type ReductoJobDetails = {
+  job_id: string
+  status: ReductoJobStatus
+  pdf_url?: string
+  result_url?: string
+  result?: ReductoResultEnvelope
+  metadata?: ReductoMetadata
+}
+
 export type SvixHeaders = {
   'svix-id': string
   'svix-timestamp': string

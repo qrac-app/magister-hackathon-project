@@ -25,6 +25,12 @@ Date: 2025-11-15 • Coder: Codex
 - Step 3: Add the Admin webhook route that validates Svix signatures, downloads presigned results when needed, and forwards the payload into Convex via the new action.
 - Step 4: Re-run `bun run convex:codegen` to refresh generated APIs and verify the Convex build, then capture the current admin typecheck status.
 
+**T05**
+
+- Step 1: Add an `ingestRulebook` Convex action that loads the stored Reducto result (or re-fetches via the job API when missing), normalizes the chunk metadata, and batches Workers AI embedding calls.
+- Step 2: Implement internal mutations for chunk cleanup/insertion plus a helper query to fetch the document+edition pairs used by the ingest action.
+- Step 3: Persist the downloaded Reducto payload in Convex storage after every fetch so downstream reruns can operate offline, and wire everything through `bun run convex:codegen`.
+
 ## Summary
 
 - Defined the five single-game RAG collections (gameTitles, gameEditions, documents, chunks, messages) and kept the legacy `todos` table for demo routes; publisher metadata now lives on `gameTitles.publisherNames` so we can record multiple publishers without a separate collection.
@@ -32,11 +38,13 @@ Date: 2025-11-15 • Coder: Codex
 - Added a Convex `seedGame` mutation (`convex/seed.ts`) with helpers that slugify the title, upsert the game/edition/document rows, and return the created IDs; Convex is now configured so we successfully ran `seedGame` for Catan once (title/edition/document IDs logged below) and the mutation is ready for reruns.
 - Implemented the rulebook parsing service (`convex/rulebookParsing.ts`): the Reducto start action now reads secrets from `process.env`, calls `parse_async`, and records identifiers via internal mutations, while the webhook-recording action stores inline results in Convex storage before marking the document/edition status.
 - Added `POST /api/webhooks/reducto` in the Admin app to verify Svix headers (`REDUCTO_WEBHOOK_SECRET`), fetch presigned Reducto results when provided, and invoke the Convex action with the normalized payload so downstream ingest work has persistent artifacts.
+- Created `convex/ingest.ts` with the `ingestRulebook` action plus helper mutations: the action pulls the Reducto job result (downloading via `result_url` when necessary), stores the blob in Convex storage, normalizes chunk/page metadata, generates embeddings via Workers AI, inserts rows into `chunks`, and marks the edition ready once ingestion completes.
 
 ## Doc updates needed
 
 - Document the Convex flow (`bun run convex:dev`, `bun run convex:codegen`, and `bunx convex run seed:seedGame ...`) so future devs can seed additional titles without rediscovering the commands.
 - Capture the new secret surface (`REDUCTO_WEBHOOK_SECRET` + Convex webhook URL expectations) in the env/onboarding docs so Admin deploys know to supply both `VITE_CONVEX_URL` and the Svix secret.
+- Document the Workers AI embedding env requirements (`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_AI_API_TOKEN` or `CLOUDFLARE_AI_GATEWAY_URL`, and optional `WORKERS_AI_EMBED_MODEL`) so future devs can run `ingestRulebook` without tripping the “Missing Workers AI credentials” error.
 
 ## Commands used
 
@@ -55,6 +63,7 @@ Date: 2025-11-15 • Coder: Codex
 ## Blockers & Resolutions
 
 - B1: Admin `tsc -p apps/admin/tsconfig.json` fails due to scaffold/demo files (missing `routeTree.gen`, implicit anys, demo commands). Left untouched; noted failure reason above after attempting the command.
+- B2: `ingestRulebook` currently raises “Missing Workers AI credentials” until `CLOUDFLARE_ACCOUNT_ID` plus either `CLOUDFLARE_AI_API_TOKEN` or `CLOUDFLARE_AI_GATEWAY_URL` are configured; requires ops to provide the embedding credentials before the pipeline can run end-to-end.
 
 ## Improvements / Follow-ups
 

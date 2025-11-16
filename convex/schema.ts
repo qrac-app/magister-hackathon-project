@@ -23,6 +23,44 @@ export default defineSchema({
     isCurrent: v.boolean(),
     isRulesReady: v.boolean(),
     requiresEditionId: v.optional(v.id('gameEditions')),
+    // Pipeline tracking for admin monitoring
+    pipeline: v.optional(
+      v.object({
+        state: v.union(
+          v.literal('idle'),
+          v.literal('queued'),
+          v.literal('discovering'),
+          v.literal('waiting_admin'),
+          v.literal('ingesting'),
+          v.literal('ready'),
+          v.literal('error'),
+          v.literal('skipped'),
+        ),
+        progressPct: v.number(),
+        lastUpdated: v.number(),
+        errorMessage: v.optional(v.string()),
+      }),
+    ),
+    // Popularity scoring for queue prioritization
+    submissionCount: v.optional(v.number()),
+    recentQueryCount: v.optional(v.number()), // last 7 days
+    popularityScore: v.optional(v.number()),
+    // Source candidates pending admin approval
+    sourceCandidates: v.optional(
+      v.array(
+        v.object({
+          type: v.union(
+            v.literal('rulebook'),
+            v.literal('faq'),
+            v.literal('errata'),
+            v.literal('bgg_forum'),
+          ),
+          url: v.string(),
+          title: v.optional(v.string()),
+          confidence: v.optional(v.number()),
+        }),
+      ),
+    ),
     createdAt: v.number(),
     updatedAt: v.number(),
   }),
@@ -91,4 +129,48 @@ export default defineSchema({
     text: v.string(),
     completed: v.boolean(),
   }),
+  // Admin auth tables
+  adminUsers: defineTable({
+    email: v.string(),
+    passwordHash: v.string(),
+    name: v.optional(v.string()),
+    role: v.union(v.literal('admin'), v.literal('ops'), v.literal('viewer')),
+    disabled: v.boolean(),
+    createdAt: v.number(),
+    lastLoginAt: v.optional(v.number()),
+  }).index('by_email', ['email']),
+  adminSessions: defineTable({
+    adminUserId: v.id('adminUsers'),
+    token: v.string(),
+    expiresAt: v.number(),
+    createdAt: v.number(),
+    ipHash: v.optional(v.string()),
+  }).index('by_token', ['token']),
+  // Ingest job tracking for admin timeline view
+  ingestJobs: defineTable({
+    gameEditionId: v.id('gameEditions'),
+    step: v.union(
+      v.literal('resolveGame'),
+      v.literal('discoverSources'),
+      v.literal('fetchDocs'),
+      v.literal('parse'),
+      v.literal('embed'),
+      v.literal('validate'),
+      v.literal('publish'),
+    ),
+    status: v.union(
+      v.literal('queued'),
+      v.literal('running'),
+      v.literal('done'),
+      v.literal('error'),
+    ),
+    startedAt: v.optional(v.number()),
+    finishedAt: v.optional(v.number()),
+    attempt: v.number(),
+    errorMessage: v.optional(v.string()),
+    metadata: v.optional(v.any()), // flexible field for step-specific data
+    createdAt: v.number(),
+  })
+    .index('by_edition', ['gameEditionId'])
+    .index('by_status', ['status']),
 })
