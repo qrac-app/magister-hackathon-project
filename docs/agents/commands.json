@@ -6,6 +6,8 @@
     "lint": "bun run -F web lint && bun run -F admin lint",
     "typecheck": "bun x tsc --noEmit",
     "build": "bun run -F web build && bun run -F admin build",
+    "convexDev": "bun run convex:dev",
+    "convexCodegen": "bun run convex:codegen",
     "diff": "git diff origin/main...HEAD",
     "cov": "bun run -F web test -- --coverage && bun run -F admin test -- --coverage"
   }

@@ -3,9 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "packages/*"
   ],
-  "scripts": {},
+  "scripts": {
+    "dev:admin": "bun run -F admin dev --elide-lines=0",
+    "dev:web": "bun run -F web dev",
+    "convex:dev": "bunx convex dev",
+    "convex:codegen": "bunx convex codegen"
+  },
+  "dependencies": {
+    "convex": "^1.29.1"
+  },
   "devDependencies": {
     "@types/node": "^20.0.0",
     "typescript": "^5.0.0"

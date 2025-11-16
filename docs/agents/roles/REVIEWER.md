@@ -58,6 +58,7 @@ Final gate before merge. Focus on:
 - Policy files (structure.rules.json, commands.json, quick.config.json) are up-to-date; consult the Coder’s `Doc updates needed` notes and the Planner’s spec, then update yourself.
 - Tasks: ensure the current task is represented in `docs/current/F###-<feature>/design.md`; paths and imports respect structure rules.
 - Acceptance Criteria: when approving, mark the relevant AC checkboxes as complete in `design.md`.
+- Tasks: set the approved task’s Status to `[x] Done` in `docs/current/F###-<feature>/design.md` (leave others untouched).
 - Open Questions: if `design.md` has any Open Questions, block and hand off to Planner to resolve before approval.
 
 4. **Tests vs Acceptance Criteria (pillar #3)**

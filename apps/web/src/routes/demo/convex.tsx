@@ -6,13 +6,19 @@ import { Trash2, Plus, Check, Circle } from 'lucide-react'
 import { api } from '#convex/_generated/api'
 import type { Id } from '#convex/_generated/dataModel'
 
+type Todo = {
+  _id: Id<'todos'>
+  completed: boolean
+  text: string
+}
+
 export const Route = createFileRoute('/demo/convex')({
   ssr: false,
   component: ConvexTodos,
 })
 
 function ConvexTodos() {
-  const todos = useQuery(api.todos.list)
+  const todos = useQuery(api.todos.list) as Todo[] | undefined
   const addTodo = useMutation(api.todos.add)
   const toggleTodo = useMutation(api.todos.toggle)
   const removeTodo = useMutation(api.todos.remove)
