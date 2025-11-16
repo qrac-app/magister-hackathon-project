@@ -1,8 +1,9 @@
 {
-  "plan_slug": "F004-web-alpha",
-  "current_role": "REVIEWER",
-  "state": "handoff",
-  "branch": "feat/F004-web-alpha",
-  "msg": "[Coder] Web alpha UI ready for review\nBranch: feat/F004-web-alpha\nScope: T01–T04 shell, picker, mocked chat + citations\nNext: Reviewer to verify UI and note TODO(convex) stubs.",
-  "last_updated": "<NOW>"
+  "plan_slug": null,
+  "current_role": "PLANNER",
+  "state": "in_progress",
+  "branch": null,
+  "msg": "Determine which feature/task should be worked on next",
+  "autopilot": "off",
+  "last_updated": "2025-11-16T00:00:00.000Z"
 }

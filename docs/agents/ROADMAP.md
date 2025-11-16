@@ -16,7 +16,7 @@ Legend: [x] done • [>] in progress • [ ] pending
 1. [ ] F001 - Single‑game foundations (backend & RAG)
 2. [ ] F002 - Firecrawl integration (URL discovery)
 3. [ ] F003 - Top‑10 auto seeding (backend pipeline)
-4. [ ] F004 - Web Alpha (chat)
+4. [x] F004 - Web Alpha (chat)
 5. [ ] F005 - Public Web MVP (web)
 6. [ ] F006 - Admin v0 (monitor & approve)
 
@@ -95,7 +95,7 @@ Legend: [x] done • [>] in progress • [ ] pending
 
 ## F004 - Web Alpha (single‑page chat)
 
-- Status: planned
+- Status: done
 - Goal: Public but minimal alpha where you can pick one of the “ready” games (starting with 1, growing toward Top‑10), ask questions, and get streamed answers with citations.
 - Scope:
   - Web UI skeleton in `apps/web`:
