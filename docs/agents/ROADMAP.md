@@ -18,7 +18,7 @@ Legend: [x] done • [>] in progress • [ ] pending
 3. [ ] F003 - Top‑10 auto seeding (backend pipeline)
 4. [x] F004 - Web Alpha (chat)
 5. [ ] F005 - Public Web MVP (web)
-6. [ ] F006 - Admin v0 (monitor & approve)
+6. [x] F006 - Admin v0 (monitor & approve)
 
 ## F001 - Single‑game foundations (backend & RAG)
 
@@ -145,7 +145,7 @@ Legend: [x] done • [>] in progress • [ ] pending
 
 ## F006 - Admin v0 (monitor & approve)
 
-- Status: planned
+- Status: done
 - Goal: Barebones Admin app so devs/ops can see ingestion status and queues without living in the Convex dashboard.
 - Scope:
   - Admin auth (no signups):
