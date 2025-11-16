@@ -13,8 +13,8 @@ Legend: [x] done • [>] in progress • [ ] pending
 
 ## v0 Cutline (public MVP, free, Top‑10 only)
 
-1. [ ] F001 - Single‑game foundations (backend & RAG)
-2. [ ] F002 - Firecrawl integration (URL discovery)
+1. [ ] F001 - Single-game foundations (backend & RAG)
+2. [x] F002 - Firecrawl integration (URL discovery)
 3. [ ] F003 - Top‑10 auto seeding (backend pipeline)
 4. [x] F004 - Web Alpha (chat)
 5. [ ] F005 - Public Web MVP (web)
@@ -50,7 +50,7 @@ Legend: [x] done • [>] in progress • [ ] pending
 
 ## F002 - Firecrawl integration (URL discovery)
 
-- Status: planned
+- Status: done
 - Goal: Given a game name (and optional hints), use Firecrawl to automatically discover the key URLs for that game (publisher site, rules/resources pages, rulebook, BGG game page, and candidate forums) and persist them for later ingestion.
 - Scope:
   - Firecrawl client integration:
