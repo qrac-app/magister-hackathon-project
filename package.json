@@ -9,6 +9,9 @@
     "convex:dev": "bunx convex dev",
     "convex:codegen": "bunx convex codegen"
   },
+  "dependencies": {
+    "convex": "^1.29.1"
+  },
   "devDependencies": {
     "@types/node": "^20.0.0",
     "typescript": "^5.0.0"

@@ -22,11 +22,11 @@ Date: 2025-11-15 • Coder: Codex
 
 - Defined the five single-game RAG collections (gameTitles, gameEditions, documents, chunks, messages) and kept the legacy `todos` table for demo routes; publisher metadata now lives on `gameTitles.publisherNames` so we can record multiple publishers without a separate collection.
 - Web demo tooling now type-checks standalone: added `vite-env.d.ts`, typed the TanStack demo routes (punk songs + server functions + Convex todo + oRPC mutation), and updated `apps/web/tsconfig.json` so shared Convex types resolve when running `tsc -p apps/web/tsconfig.json`.
-- Added a Convex `seedGame` mutation (`convex/seed.ts`) with helpers that slugify the title, upsert the game/edition/document rows, and return the created IDs; rerunning the mutation is safe because it patches existing rows instead of duplicating data. Convex codegen is currently blocked because the repo has no `CONVEX_DEPLOYMENT` configured.
+- Added a Convex `seedGame` mutation (`convex/seed.ts`) with helpers that slugify the title, upsert the game/edition/document rows, and return the created IDs; Convex is now configured so we successfully ran `seedGame` for Catan once (title/edition/document IDs logged below) and the mutation is ready for reruns.
 
 ## Doc updates needed
 
-- Once a Convex deployment is configured (add `convex.json` / `CONVEX_DEPLOYMENT`), document the `npx convex codegen` + `seedGame` invocation flow for other devs.
+- Document the Convex flow (`bun run convex:dev`, `bun run convex:codegen`, and `bunx convex run seed:seedGame ...`) so future devs can seed additional titles without rediscovering the commands.
 
 ## Commands used
 
@@ -37,7 +37,8 @@ Date: 2025-11-15 • Coder: Codex
   - `bun x tsc --noEmit` (fails due to pre-existing admin-only demo issues)
   - `bun x tsc --noEmit -p apps/web/tsconfig.json`
 - other:
-  - `npx convex codegen` (blocked: repository lacks `convex.json` / `CONVEX_DEPLOYMENT`)
+  - `bun run convex:codegen` (requires Convex deployment configuration; now available)
+  - `CONVEX_DEPLOYMENT=dev:festive-lemming-608 bunx convex run seed:seedGame '{ "title": "Catan", "publisherNames": ["Catan Studio"], "rulebookUrl": "https://www.catan.com/sites/default/files/2025-03/CN3081%20CATAN%E2%80%93The%20Game%20Rulebook%20secure%20%281%29.pdf" }'`
 
 ## Blockers & Resolutions
 
