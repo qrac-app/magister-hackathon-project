@@ -338,3 +338,57 @@ export const seedAdminUser = mutation({
   },
 })
 
+/**
+ * Reset admin user password (env var gated)
+ * Updates password for existing admin user
+ */
+export const resetAdminPassword = mutation({
+  args: {
+    secret: v.string(),
+    email: v.string(),
+    newPassword: v.string(),
+  },
+  handler: async (ctx, args) => {
+    // Gate: check secret against env var
+    const expectedSecret = process.env.ADMIN_SEED_SECRET
+    if (!expectedSecret || args.secret !== expectedSecret) {
+      throw new Error('Unauthorized: Invalid seed secret')
+    }
+    
+    const email = args.email.toLowerCase()
+    
+    // Find existing user
+    const existing = await ctx.db
+      .query('adminUsers')
+      .withIndex('by_email', q => q.eq('email', email))
+      .first()
+    
+    if (!existing) {
+      throw new Error('User not found')
+    }
+    
+    // Hash new password
+    const passwordHash = await hashPassword(args.newPassword)
+    
+    // Update password
+    await ctx.db.patch(existing._id, {
+      passwordHash,
+    })
+    
+    // Invalidate all existing sessions for this user
+    const sessions = await ctx.db
+      .query('adminSessions')
+      .filter(q => q.eq(q.field('adminUserId'), existing._id))
+      .collect()
+    
+    for (const session of sessions) {
+      await ctx.db.delete(session._id)
+    }
+    
+    return {
+      success: true,
+      message: 'Password updated successfully. All sessions invalidated.',
+    }
+  },
+})
+
