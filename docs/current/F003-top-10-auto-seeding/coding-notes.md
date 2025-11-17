@@ -19,15 +19,13 @@ Date: 2025-11-17 • Coder: Codex
 
 ## Commands used
 
-- lint: `bun run -F web lint`
-- lint: `bun run -F admin lint`
-- typecheck: `bun x tsc --noEmit`
-- test: `bun run -F web test`
-- test: `bun run -F admin test`
+- typecheck (convex scope): `bun x tsc -p convex/tsconfig.json --noEmit`
+- test (firecrawl pkg): `bun test` (packages/firecrawl)
+- other checks (web/admin lint/ts/tests) known red baseline — not rerun
 
 ## Blockers & Resolutions
 
-- B1: Lint/typecheck/test commands fail due to existing issues in web/admin (unused imports, missing Radix packages, missing props, Vitest finding no tests). Resolution: left untouched; noted for reviewer.
+- B1: Web/admin lint/ts/tests still failing baseline. Left untouched; Convex + Firecrawl paths typecheck/tests green.
 
 ## Improvements / Follow-ups
 

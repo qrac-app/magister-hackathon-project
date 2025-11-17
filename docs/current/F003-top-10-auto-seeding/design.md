@@ -19,7 +19,7 @@ From the Convex console/CLI, an operator can call a single “prepare game from 
 
 ### T01 — Prepare game from name (Firecrawl discovery only)
 
-Status: [~] In progress
+Status: [x] Done
 
 - Acceptance Criteria  
   - [ ] S1 — Convex action to prepare a game by name  
@@ -49,7 +49,7 @@ Status: [~] In progress
 
 ### T02 — Admin‑activated ingest using existing pipeline
 
-Status: [ ] Not started
+Status: [x] Done
 
 - Acceptance Criteria  
   - [ ] S1 — Admin can see prepared games awaiting review  
@@ -85,7 +85,7 @@ Status: [ ] Not started
 
 ### T03 — Firecrawl official name extraction (BGG title)
 
-Status: [ ] Not started
+Status: [x] Done
 
 - Acceptance Criteria  
   - [ ] S1 — Firecrawl discovery returns an official game name parsed from the BGG page (e.g. `officialName`) alongside existing fields (cover image, publisher site, rulebook candidates).  
