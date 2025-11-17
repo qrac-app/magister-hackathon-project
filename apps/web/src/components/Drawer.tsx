@@ -3,9 +3,7 @@ import {
   SheetContent,
   SheetHeader,
   SheetTitle,
-  SheetClose,
 } from '@/components/ui/sheet'
-import { Button } from '@/components/ui/button'
 
 type DrawerProps = {
   isOpen: boolean
@@ -57,4 +55,3 @@ export function Drawer({ isOpen, onClose }: DrawerProps) {
     </Sheet>
   )
 }
-

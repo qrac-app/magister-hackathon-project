@@ -1,9 +1,9 @@
 {
   "plan_slug": "F005-public-web-mvp",
-  "current_role": "CODER",
+  "current_role": "PLANNER",
   "state": "handoff",
-  "branch": "feat/F005-public-web-mvp--T02-game-discovery",
-  "msg": "[Planner] T02 game discovery ready\nBranch: feat/F005-public-web-mvp--T02-game-discovery\nPath: docs/current/F005-public-web-mvp/design.md\nScope: Convex detection + /api/ask + web wiring",
+  "branch": "feat/F005-public-web-mvp",
+  "msg": "[Reviewer] Next task ready: T03 — (define next slice)\nBranch: feat/F005-public-web-mvp\nPath: docs/current/F005-public-web-mvp/design.md (overwrite for next task)\nState: handoff -> Planner",
   "autopilot": "off",
-  "last_updated": "2025-11-17T04:30:00.000Z"
+  "last_updated": "2025-11-17T17:35:19Z"
 }
