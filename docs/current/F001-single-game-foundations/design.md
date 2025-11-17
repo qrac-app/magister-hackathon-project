@@ -146,7 +146,7 @@ Date: 2025-11-15 • Planner
       - Calls `askGameQuestion` for at least 2–3 representative rules questions and prints their answers + citations for manual inspection.
     - Running this harness from the dev environment is documented (at least in a short note or README entry) so future coders can reproduce the F001 flow end-to-end on their machine.
 - Desired Output (optional)
-  - Added `scripts/run-f001-harness.ts`. Run with `CONVEX_URL=<https://deployment.convex.cloud> bun run scripts/run-f001-harness.ts [--questions="q1;q2;..."]` to seed, ingest, and ask the canonical sample questions end-to-end.
+  - Added `scripts/run-f001-harness.ts`. Run with `CONVEX_URL=<https://deployment.convex.cloud> bun run scripts/run-f001-harness.ts [--questions="q1;q2;..."]` to seed, ingest, and ask the canonical sample questions end-to-end. Use `--skip-seed`, `--skip-ingest`, or `--skip-ask` when you only need a subset of the pipeline.
 
 ## Optional Notes
 

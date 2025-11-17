@@ -1,8 +1,9 @@
 import type { MutationCtx } from './_generated/server'
 import type { Id } from './_generated/dataModel'
-import { mutation } from './_generated/server'
+import { mutation, query } from './_generated/server'
 import { v } from 'convex/values'
 
+const DEFAULT_SEED_TITLE = 'Catan'
 const DEFAULT_EDITION_NAME = 'Base game (2025 rulebook)'
 
 type NormalizedSeedArgs = {
@@ -125,6 +126,50 @@ async function upsertGameTitle(
 
   return { id: current._id, created: false }
 }
+
+export const getSeededGame = query({
+  args: {
+    slug: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const targetSlug = args.slug?.trim().toLowerCase() ?? ''
+    const slugValue = targetSlug.length > 0 ? targetSlug : slugify(DEFAULT_SEED_TITLE)
+    const titles = await ctx.db
+      .query('gameTitles')
+      .filter((q) => q.eq(q.field('slug'), slugValue))
+      .collect()
+    const title = titles[0]
+    if (!title) {
+      return null
+    }
+
+    const editions = await ctx.db
+      .query('gameEditions')
+      .filter((q) => q.eq(q.field('gameTitleId'), title._id))
+      .collect()
+    const edition =
+      editions.find((ed) => ed.kind === 'base' && ed.isCurrent) ?? editions[0]
+    if (!edition) {
+      return null
+    }
+
+    const documents = await ctx.db
+      .query('documents')
+      .filter((q) => q.eq(q.field('gameEditionId'), edition._id))
+      .filter((q) => q.eq(q.field('type'), 'rulebook'))
+      .collect()
+    const document = documents[0]
+    if (!document) {
+      return null
+    }
+
+    return {
+      titleId: title._id,
+      editionId: edition._id,
+      documentId: document._id,
+    }
+  },
+})
 
 async function upsertEdition(
   ctx: MutationCtx,

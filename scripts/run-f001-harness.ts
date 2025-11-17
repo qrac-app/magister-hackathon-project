@@ -12,6 +12,10 @@ import { api } from "../convex/_generated/api";
 
 type HarnessOptions = {
   questions: string[];
+  slug: string;
+  skipSeed: boolean;
+  skipIngest: boolean;
+  skipAsk: boolean;
 };
 
 const DEFAULT_SEED_PAYLOAD = {
@@ -30,9 +34,26 @@ const DEFAULT_QUESTIONS = [
   "Is there a maximum hand size?",
 ];
 
+const DEFAULT_SLUG = "catan";
+
+type SeedResult = {
+  titleId: string;
+  editionId: string;
+  documentId: string;
+  created: {
+    title: boolean;
+    edition: boolean;
+    document: boolean;
+  };
+};
+
 function parseArgs(argv: string[]): HarnessOptions {
   const options: HarnessOptions = {
     questions: DEFAULT_QUESTIONS,
+    slug: DEFAULT_SLUG,
+    skipSeed: false,
+    skipIngest: false,
+    skipAsk: false,
   };
 
   for (const arg of argv) {
@@ -45,6 +66,17 @@ function parseArgs(argv: string[]): HarnessOptions {
       if (parts.length > 0) {
         options.questions = parts;
       }
+    } else if (arg.startsWith("--slug=")) {
+      const slug = arg.slice("--slug=".length).trim().toLowerCase();
+      if (slug) {
+        options.slug = slug;
+      }
+    } else if (arg === "--skip-seed") {
+      options.skipSeed = true;
+    } else if (arg === "--skip-ingest") {
+      options.skipIngest = true;
+    } else if (arg === "--skip-ask") {
+      options.skipAsk = true;
     }
   }
 
@@ -64,7 +96,9 @@ function resolveConvexUrl(): string {
   return url;
 }
 
-async function runSeed(client: ConvexHttpClient<typeof api>) {
+async function runSeed(
+  client: ConvexHttpClient<typeof api>
+): Promise<SeedResult> {
   console.log("📦 Seeding Game #1 (Catan)...");
   const result = await client.mutation(api.seed.seedGame, DEFAULT_SEED_PAYLOAD);
   console.log(
@@ -77,6 +111,31 @@ async function runSeed(client: ConvexHttpClient<typeof api>) {
     `  - Document ${result.created.document ? "created" : "already existed"} (${result.documentId})`
   );
   return result;
+}
+
+async function fetchExistingGame(
+  client: ConvexHttpClient<typeof api>,
+  slug: string
+): Promise<SeedResult> {
+  const existing = await client.query(api.seed.getSeededGame, { slug });
+  if (!existing) {
+    throw new Error(
+      `No existing game found for slug "${slug}". Run without --skip-seed first.`
+    );
+  }
+  console.log(
+    `📦 Using existing records (title ${existing.titleId}, edition ${existing.editionId})`
+  );
+  return {
+    titleId: existing.titleId,
+    editionId: existing.editionId,
+    documentId: existing.documentId,
+    created: {
+      title: false,
+      edition: false,
+      document: false,
+    },
+  };
 }
 
 async function runIngest(
@@ -137,9 +196,21 @@ async function main() {
   const convexUrl = resolveConvexUrl();
   const client = new ConvexHttpClient(convexUrl);
 
-  const seedResult = await runSeed(client);
-  await runIngest(client, seedResult.documentId);
-  await runAsk(client, seedResult.editionId, options.questions);
+  const seedResult = options.skipSeed
+    ? await fetchExistingGame(client, options.slug)
+    : await runSeed(client);
+
+  if (options.skipIngest) {
+    console.log("🧪 Skipping ingest step (--skip-ingest)");
+  } else {
+    await runIngest(client, seedResult.documentId);
+  }
+
+  if (options.skipAsk) {
+    console.log("🤖 Skipping ask step (--skip-ask)");
+  } else {
+    await runAsk(client, seedResult.editionId, options.questions);
+  }
 
   console.log("✅ Harness complete");
 }
