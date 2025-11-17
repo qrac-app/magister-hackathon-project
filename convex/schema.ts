@@ -173,4 +173,21 @@ export default defineSchema({
   })
     .index('by_edition', ['gameEditionId'])
     .index('by_status', ['status']),
+  // Waitlist for games not yet in our system
+  submissionRequests: defineTable({
+    email: v.string(),
+    gameName: v.string(), // user-provided or detected game name
+    status: v.union(
+      v.literal('queued'),
+      v.literal('processing'),
+      v.literal('ready'),
+      v.literal('notified'),
+    ),
+    gameEditionId: v.optional(v.id('gameEditions')), // linked once game is added
+    notifiedAt: v.optional(v.number()),
+    createdAt: v.number(),
+  })
+    .index('by_email', ['email'])
+    .index('by_game_name', ['gameName'])
+    .index('by_status', ['status']),
 })
