@@ -152,6 +152,13 @@ export const markEditionReady = internalMutation({
     completedAt: v.number(),
   },
   handler: async (ctx, args) => {
+    const edition = await ctx.db.get(args.editionId)
+    if (!edition) {
+      return
+    }
+
+    const title = await ctx.db.get(edition.gameTitleId)
+
     await ctx.db.patch(args.editionId, {
       isRulesReady: true,
       updatedAt: args.completedAt,
@@ -160,6 +167,13 @@ export const markEditionReady = internalMutation({
       reductoCompletedAt: args.completedAt,
       reductoUpdatedAt: args.completedAt,
     })
+
+    if (title && !title.isActive) {
+      await ctx.db.patch(title._id, {
+        isActive: true,
+        updatedAt: args.completedAt,
+      })
+    }
   },
 })
 
