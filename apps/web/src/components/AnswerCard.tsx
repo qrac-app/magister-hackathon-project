@@ -10,21 +10,15 @@ type Citation = {
 }
 
 type AnswerCardProps = {
-  gameName: string
-  gameEdition: string
-  gameImage?: string
   answer: string
   citations: Citation[]
 }
 
 /**
- * Top-middle answer card displaying game context, answer, and inline citation.
+ * Top-middle answer card displaying answer text and inline citations.
  * F005 T01 S4 — Citations readability and affordance
  */
 export function AnswerCard({
-  gameName,
-  gameEdition,
-  gameImage,
   answer,
   citations,
 }: AnswerCardProps) {
@@ -33,21 +27,6 @@ export function AnswerCard({
       className="mx-auto w-full max-w-3xl rounded-2xl border border-white/20 bg-slate-900/95 p-6 shadow-2xl backdrop-blur-sm"
       style={{ zIndex: 'var(--z-answer-card)' }}
     >
-      {/* Game context header */}
-      <div className="mb-4 flex items-center gap-4 border-b border-white/10 pb-4">
-        {gameImage && (
-          <img
-            src={gameImage}
-            alt={`${gameName} cover`}
-            className="h-16 w-16 rounded-lg object-cover shadow"
-          />
-        )}
-        <div className="flex-1">
-          <h3 className="text-lg font-semibold text-white">{gameName}</h3>
-          <p className="text-sm text-slate-400">{gameEdition}</p>
-        </div>
-      </div>
-
       {/* Answer text */}
       <div className="prose prose-invert prose-sm max-w-none">
         <p className="text-slate-100 leading-relaxed whitespace-pre-wrap">

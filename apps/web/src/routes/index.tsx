@@ -42,40 +42,36 @@ function WebMVPShell() {
   // UI state
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const [inputValue, setInputValue] = useState('')
-  const [isInputFocused, setIsInputFocused] = useState(false)
+  const [hasSubmitted, setHasSubmitted] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   
   // Answer state
   const [answer, setAnswer] = useState<AnswerState | null>(null)
   
-  // Current game context (for header display)
-  const [currentGame, setCurrentGame] = useState<GameContext>({
-    id: defaultGame.id,
-    name: defaultGame.title,
-    edition: defaultGame.editionLabel,
-    coverImage: defaultGame.coverImage,
-  })
+  // Current game context (for header display) - starts as null (neutral)
+  const [currentGame, setCurrentGame] = useState<GameContext | null>(null)
   
   const inputRef = useRef<HTMLInputElement>(null)
   
-  // Background image state
-  const [backgroundImage, setBackgroundImage] = useState<string | undefined>(
-    defaultGame.coverImage
-  )
+  // Background image state - starts as undefined (no image)
+  const [backgroundImage, setBackgroundImage] = useState<string | undefined>(undefined)
 
   // Update background when game changes
   useEffect(() => {
-    if (currentGame.coverImage) {
+    if (currentGame?.coverImage) {
       setBackgroundImage(currentGame.coverImage)
     }
-  }, [currentGame.coverImage])
+  }, [currentGame?.coverImage])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!inputValue.trim() || isLoading) return
 
     const question = inputValue.trim()
+    
+    // Mark that user has submitted (moves input to bottom)
+    setHasSubmitted(true)
     
     // Clear previous answer immediately
     setAnswer(null)
@@ -95,12 +91,12 @@ function WebMVPShell() {
       // Simulate streaming delay
       await new Promise((resolve) => setTimeout(resolve, 800))
 
-      // Mock game detection: if question mentions a different game, switch context
+      // Mock game detection: if question mentions a game, set context
       const detectedGame = detectGameFromQuestion(question, games)
-      const gameChanged = detectedGame && detectedGame.id !== currentGame.id
+      const gameChanged = detectedGame && (!currentGame || detectedGame.id !== currentGame.id)
 
-      if (gameChanged && detectedGame) {
-        // Update game context when game changes
+      if (detectedGame && gameChanged) {
+        // Update game context when game is detected or changes
         setCurrentGame({
           id: detectedGame.id,
           name: detectedGame.title,
@@ -116,14 +112,18 @@ function WebMVPShell() {
           ...c,
           url: `https://example.com/rulebook/${c.id}`, // Stub URL
         })),
-        gameContext: gameChanged && detectedGame
+        gameContext: detectedGame
           ? {
               id: detectedGame.id,
               name: detectedGame.title,
               edition: detectedGame.editionLabel,
               coverImage: detectedGame.coverImage,
             }
-          : currentGame,
+          : currentGame || {
+              id: 'unknown',
+              name: 'Unknown Game',
+              edition: '',
+            },
       })
       
       setInputValue('')
@@ -132,16 +132,6 @@ function WebMVPShell() {
       setError('Something went wrong. Please try again.')
     } finally {
       setIsLoading(false)
-    }
-  }
-
-  const handleInputFocus = () => {
-    setIsInputFocused(true)
-  }
-
-  const handleInputBlur = () => {
-    if (!inputValue) {
-      setIsInputFocused(false)
     }
   }
 
@@ -182,23 +172,20 @@ function WebMVPShell() {
         {answer && !isLoading && (
           <div className="mb-auto mt-8 w-full">
             <AnswerCard
-              gameName={answer.gameContext.name}
-              gameEdition={answer.gameContext.edition}
-              gameImage={answer.gameContext.coverImage}
               answer={answer.text}
               citations={answer.citations}
             />
           </div>
         )}
 
-        {/* Empty state (centered when no answer) */}
-        {!answer && !isLoading && !isInputFocused && (
+        {/* Empty state (centered when no answer and no submission yet) */}
+        {!answer && !isLoading && !hasSubmitted && (
           <div className="mb-auto mt-auto text-center">
             <h1 className="text-4xl font-bold text-white sm:text-5xl">
-              Ask about {currentGame.name}
+              Ask about board game rules
             </h1>
             <p className="mt-4 text-lg text-slate-300">
-              Get instant rules answers with citations
+              Get instant answers with citations
             </p>
           </div>
         )}
@@ -206,7 +193,7 @@ function WebMVPShell() {
         {/* Input container */}
         <div
           className={`w-full max-w-2xl transition-all duration-300 ${
-            isInputFocused || answer || isLoading
+            hasSubmitted
               ? 'mb-6 mt-auto'
               : 'mb-auto mt-auto'
           }`}
@@ -217,9 +204,7 @@ function WebMVPShell() {
               type="text"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              onFocus={handleInputFocus}
-              onBlur={handleInputBlur}
-              placeholder={`Ask about ${currentGame.name}...`}
+              placeholder="Ask about any board game..."
               disabled={isLoading}
               className="w-full rounded-2xl border border-white/20 bg-slate-900/80 px-6 py-4 text-lg text-white placeholder:text-slate-500 backdrop-blur-sm transition focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 disabled:cursor-not-allowed disabled:opacity-60"
             />
@@ -242,6 +227,13 @@ function WebMVPShell() {
                 <span className="thinking-dot">.</span>
                 <span className="thinking-dot">.</span>
               </span>
+            </div>
+          )}
+          
+          {/* Loading state when no answer yet */}
+          {isLoading && !answer && hasSubmitted && (
+            <div className="mb-auto mt-8 text-center text-slate-400">
+              <p className="text-sm">Analyzing your question...</p>
             </div>
           )}
 
