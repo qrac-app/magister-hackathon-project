@@ -15,6 +15,7 @@ import type * as adminQueue from "../adminQueue.js";
 import type * as ask from "../ask.js";
 import type * as embeddings from "../embeddings.js";
 import type * as ingest from "../ingest.js";
+import type * as prepareGame from "../prepareGame.js";
 import type * as rulebookParsing from "../rulebookParsing.js";
 import type * as seed from "../seed.js";
 import type * as todos from "../todos.js";
@@ -34,6 +35,7 @@ declare const fullApi: ApiFromModules<{
   ask: typeof ask;
   embeddings: typeof embeddings;
   ingest: typeof ingest;
+  prepareGame: typeof prepareGame;
   rulebookParsing: typeof rulebookParsing;
   seed: typeof seed;
   todos: typeof todos;

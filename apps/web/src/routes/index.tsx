@@ -4,8 +4,6 @@ import { Loader2 } from 'lucide-react'
 import { useMutation } from 'convex/react'
 import { api } from '#convex/_generated/api'
 
-import { useReadyGamesStub } from '@/data/readyGames'
-import { askGameQuestion } from '@/routes/api.ask'
 import AlphaHeader from '@/components/AlphaHeader'
 import { Drawer } from '@/components/Drawer'
 import { AnswerCard } from '@/components/AnswerCard'
@@ -15,12 +13,38 @@ import { Button } from '@/components/ui/button'
 
 export const Route = createFileRoute('/')({ component: WebMVPShell })
 
+type AskApiCitation = {
+  documentTitle: string
+  pageStart?: number
+  pageEnd?: number
+  sectionPath?: string
+}
+
+type AskApiSuccess = {
+  ruling: string
+  answer: string
+  citations: AskApiCitation[]
+  game: {
+    id: string
+    title: string
+    editionLabel: string
+    coverImage?: string
+  }
+}
+
+type AskApiError =
+  | { code: 'unidentifiable' }
+  | { code: 'game_not_in_db'; gameName: string }
+  | { code: 'internal_error' }
+  | { code: 'invalid_request' }
+  | { code: 'server_misconfigured' }
+
 type Citation = {
   id: string
   documentTitle: string
-  pageStart: number
+  pageStart?: number
   pageEnd?: number
-  snippet: string
+  snippet?: string
   url?: string
 }
 
@@ -47,7 +71,6 @@ type NotFoundState = {
  * All backend calls are stubbed until Convex pipeline is ready.
  */
 function WebMVPShell() {
-  const { games, defaultGame } = useReadyGamesStub()
   const addToWaitlist = useMutation(api.waitlist.addToWaitlist)
   
   // UI state
@@ -71,9 +94,7 @@ function WebMVPShell() {
 
   // Update background when game changes
   useEffect(() => {
-    if (currentGame?.coverImage) {
-      setBackgroundImage(currentGame.coverImage)
-    }
+    setBackgroundImage(currentGame?.coverImage ?? undefined)
   }, [currentGame?.coverImage])
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -92,37 +113,72 @@ function WebMVPShell() {
     setIsLoading(true)
     
     try {
-      // TODO(convex): Replace with real backend call once F001 is complete
-      // For now, stub the response with mock data
-      // Use defaultGame.id as fallback when no game is detected yet
-      const response = await askGameQuestion({
-        data: {
-          gameId: currentGame?.id || defaultGame.id,
-          text: question,
-        },
+      const response = await fetch('/api/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: question }),
       })
 
-      // Simulate streaming delay
-      await new Promise((resolve) => setTimeout(resolve, 800))
+      let payload: AskApiSuccess | AskApiError | null = null
+      try {
+        payload = (await response.json()) as AskApiSuccess | AskApiError
+      } catch {
+        payload = null
+      }
 
-      // Mock game detection: if question mentions a game, set context
-      const detectedGame = detectGameFromQuestion(question, games)
-      
-      // Check if a game name was mentioned but not in our DB
-      const mentionedGameName = detectGameNameFromQuestion(question)
-      
-      if (!detectedGame && mentionedGameName) {
-        // Scenario 2: Game detected but not in our DB
-        setNotFound({
-          type: 'not-in-db',
-          gameName: mentionedGameName,
+      if (response.status === 200 && payload && isAskSuccess(payload)) {
+        const { game } = payload
+        const citations: Citation[] = (payload.citations ?? []).map(
+          (citation, index) => ({
+            id: `citation-${index + 1}`,
+            documentTitle: citation.documentTitle,
+            pageStart: citation.pageStart,
+            pageEnd: citation.pageEnd,
+            snippet: citation.sectionPath ?? '',
+          }),
+        )
+
+        setCurrentGame({
+          id: game.id,
+          name: game.title,
+          edition: game.editionLabel,
+          coverImage: game.coverImage,
+        })
+
+        setAnswer({
+          text: payload.answer,
+          citations,
+          gameContext: {
+            id: game.id,
+            name: game.title,
+            edition: game.editionLabel,
+            coverImage: game.coverImage,
+          },
         })
         setInputValue('')
         return
       }
-      
-      if (!detectedGame && !mentionedGameName) {
-        // Scenario 1: Unidentifiable - no game name detected at all
+
+      if (
+        response.status === 404 &&
+        payload &&
+        isAskError(payload) &&
+        payload.code === 'game_not_in_db'
+      ) {
+        setNotFound({
+          type: 'not-in-db',
+          gameName: payload.gameName,
+        })
+        setInputValue('')
+        return
+      }
+
+      if (
+        response.status === 400 &&
+        payload &&
+        isAskError(payload) &&
+        payload.code === 'unidentifiable'
+      ) {
         setNotFound({
           type: 'unidentifiable',
         })
@@ -130,41 +186,7 @@ function WebMVPShell() {
         return
       }
       
-      // Game found in our DB - proceed normally
-      const gameChanged = detectedGame && (!currentGame || detectedGame.id !== currentGame.id)
-
-      if (detectedGame && gameChanged) {
-        // Update game context when game is detected or changes
-        setCurrentGame({
-          id: detectedGame.id,
-          name: detectedGame.title,
-          edition: detectedGame.editionLabel,
-          coverImage: detectedGame.coverImage,
-        })
-      }
-
-      // Set answer with appropriate game context
-      setAnswer({
-        text: response.chunks.join(''),
-        citations: response.citations.map((c) => ({
-          ...c,
-          url: `https://example.com/rulebook/${c.id}`, // Stub URL
-        })),
-        gameContext: detectedGame
-          ? {
-              id: detectedGame.id,
-              name: detectedGame.title,
-              edition: detectedGame.editionLabel,
-              coverImage: detectedGame.coverImage,
-            }
-          : currentGame || {
-              id: 'unknown',
-              name: 'Unknown Game',
-              edition: '',
-            },
-      })
-      
-      setInputValue('')
+      setError('Something went wrong. Please try again.')
     } catch (err) {
       console.error('Failed to get answer:', err)
       setError('Something went wrong. Please try again.')
