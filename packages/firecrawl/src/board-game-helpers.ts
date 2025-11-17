@@ -86,6 +86,8 @@ export async function scrapeBGGGamePage(
   }
 
   try {
+    const bggHost = new URL(bggGameUrl).hostname.toLowerCase()
+
     const scraped = await client.scrapePage(bggGameUrl, {
       formats: ['markdown', 'links'],
       onlyMainContent: false, // We need metadata and external links
@@ -112,25 +114,24 @@ export async function scrapeBGGGamePage(
       officialName = metaTitle.trim()
     }
 
+    // Try to pull the publisher link from the "Official Links" section in markdown
+    if (typeof scraped.markdown === 'string' && scraped.markdown.trim().length > 0) {
+      const officialLink = findOfficialLink(scraped.markdown, bggHost)
+      if (officialLink) {
+        publisherSiteUrl = officialLink
+      }
+    }
+
     // Extract official website link from the links array
     // Prefer the first non-BGG external link after filtering marketplaces/social
-    if (scraped.links && scraped.links.length > 0) {
+    if (!publisherSiteUrl && scraped.links && scraped.links.length > 0) {
       const externalLinks = scraped.links.filter((link) => {
         try {
           const parsed = new URL(link)
           const host = parsed.hostname.toLowerCase()
 
-          const bannedHosts = [
-            'boardgamegeek.com',
-            'www.boardgamegeek.com',
-            'rpggeek.com',
-            'www.rpggeek.com',
-            'videogamegeek.com',
-            'www.videogamegeek.com',
-            'cf.geekdo-images.com',
-          ]
-
-          if (bannedHosts.some((banned) => host === banned || host.endsWith(`.${banned}`))) {
+          // Drop links pointing back to BGG host (and subdomains)
+          if (host === bggHost || host.endsWith(`.${bggHost}`)) {
             return false
           }
 
@@ -174,6 +175,40 @@ export async function scrapeBGGGamePage(
       `Failed to scrape BGG page ${bggGameUrl}: ${error instanceof Error ? error.message : String(error)}`,
     )
   }
+}
+
+function findOfficialLink(markdown: string, bggHost: string): string | null {
+  const lines = markdown.split(/\r?\n/)
+  const officialIdx = lines.findIndex((line) =>
+    line.toLowerCase().includes('official links'),
+  )
+
+  if (officialIdx === -1) {
+    return null
+  }
+
+  const linkRegex = /(https?:\/\/[^\s)]+)/gi
+
+  for (let i = officialIdx + 1; i < lines.length; i += 1) {
+    const line = lines[i].trim()
+    if (line.startsWith('#')) {
+      break // next section
+    }
+    const matches = Array.from(line.matchAll(linkRegex)).map((m) => m[1])
+    for (const match of matches) {
+      try {
+        const host = new URL(match).hostname.toLowerCase()
+        if (host === bggHost || host.endsWith(`.${bggHost}`)) {
+          continue
+        }
+        return match
+      } catch (error) {
+        continue
+      }
+    }
+  }
+
+  return null
 }
 
 /**

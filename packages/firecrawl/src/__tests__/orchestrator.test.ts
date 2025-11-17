@@ -43,10 +43,11 @@ describe('discoverGameSourcesByName', () => {
       scrapePage: async (url: string) => {
         if (url.includes('boardgamegeek.com')) {
           return {
-            markdown: 'Game page content...',
+            markdown: 'Game page content...\n## Official Links\n- Publisher: https://stonemaiergames.com/games/wingspan/\n',
             links: [
               'https://stonemaiergames.com/games/wingspan/',
               'https://boardgamegeek.com/other-link',
+              'https://rpggeek.com/some-nav',
             ],
             metadata: {
               ogImage: 'https://cf.geekdo-images.com/yLZJCVLlIx4c7eJEWUNJ7w__opengraph/img/cover.jpg',
@@ -109,7 +110,7 @@ describe('discoverGameSourcesByName', () => {
       scrapePage: async (url: string) => {
         if (url.includes('boardgamegeek.com')) {
           return {
-            markdown: 'Game page without external links...',
+            markdown: 'Game page without external links...\n## Official Links\nNo official links listed.',
             links: [], // No publisher site link
             metadata: {
               ogImage: 'https://cf.geekdo-images.com/test-cover.jpg',
