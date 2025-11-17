@@ -18,6 +18,7 @@ import type * as ingest from "../ingest.js";
 import type * as rulebookParsing from "../rulebookParsing.js";
 import type * as seed from "../seed.js";
 import type * as todos from "../todos.js";
+import type * as waitlist from "../waitlist.js";
 
 import type {
   ApiFromModules,
@@ -36,6 +37,7 @@ declare const fullApi: ApiFromModules<{
   rulebookParsing: typeof rulebookParsing;
   seed: typeof seed;
   todos: typeof todos;
+  waitlist: typeof waitlist;
 }>;
 
 /**

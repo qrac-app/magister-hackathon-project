@@ -17,7 +17,7 @@ Legend: [x] done • [>] in progress • [ ] pending
 2. [x] F002 - Firecrawl integration (URL discovery)
 3. [ ] F003 - Top‑10 auto seeding (backend pipeline)
 4. [x] F004 - Web Alpha (chat)
-5. [ ] F005 - Public Web MVP (web)
+5. [>] F005 - Public Web MVP (web)
 6. [x] F006 - Admin v0 (monitor & approve)
 
 ## F001 - Single-game foundations (backend & RAG)
@@ -117,7 +117,7 @@ Legend: [x] done • [>] in progress • [ ] pending
 
 ## F005 - Public Web MVP (web)
 
-- Status: planned
+- Status: in_progress
 - Goal: First real public MVP with auto game detection, unknown‑game waitlist, localization, rate limiting, and a polished user‑facing experience, still anonymous and free.
 - Scope:
   - Game auto‑detection and context UI:
