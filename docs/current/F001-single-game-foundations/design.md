@@ -108,9 +108,9 @@ Date: 2025-11-15 • Planner
 
 ### T06 — Add OpenAI client abstraction for backend/web use
 
-- Status: [ ] Not started
+- Status: [x] Done
 - Acceptance Criteria
-  - [ ] S6 — A shared OpenAI helper exists for server-side requests
+  - [x] S6 — A shared OpenAI helper exists for server-side requests
     - Provides a single function that wraps the Vercel AI SDK (or similar) for calling OpenAI with configurable models/temperature.
     - Reads API keys from environment variables and supports both streaming and non-streaming modes.
     - Includes basic error handling and retries so upstream code doesn’t need to reimplement request plumbing.
