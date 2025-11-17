@@ -135,11 +135,11 @@ Date: 2025-11-15 • Planner
 - Desired Output (optional)
   - An `askGameQuestion` function that can be called from scripts or future Web/Admin features, plus a simple way to inspect stored logs/messages during development.
 
-### T07 — Dev harness to run F001 end-to-end
+### T08 — Dev harness to run F001 end-to-end
 
 - Status: [x] Done
 - Acceptance Criteria
-  - [x] S7 — Dev harness validates the single-game flow
+  - [x] S8 — Dev harness validates the single-game flow
     - A simple dev-only script or Convex action exists that:
       - Runs the seed action once for Game #1 (if not already seeded).
       - Runs `ingestRulebook` for the rulebook document.

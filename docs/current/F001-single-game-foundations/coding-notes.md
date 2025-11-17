@@ -17,8 +17,9 @@ Date: 2025-11-17 • Coder: Codex
 - Tightened configuration by dropping the unused `CLOUDFLARE_AI_GATEWAY_URL` fallback, centralizing base URL selection on `OPENAI_BASE_URL`/default, and exposing lightweight test hooks for the provider, AI SDK calls, and retry wait handler.
 - Authored Bun unit tests that stub the AI SDK to cover prompt vs. messages, streaming mode, retryable failures, and base URL precedence, ensuring the helper can be regression-tested without touching the real API.
 - Added `packages/openai-client/scripts/manual-call.ts`, a simple CLI harness that reads `OPENAI_API_KEY` plus optional `--model`/`--stream` flags and hits the live OpenAI endpoint so we can sanity-check credentials and responses end-to-end.
-- Extracted the Workers AI embedding helper into `convex/embeddings.ts`, added a `chunks.by_embedding` vector index, and created `convex/ask.ts` which ranks chunks via cosine similarity, calls OpenAI with `[C#]` citations, and records answers/usage in the `messages` collection.
+- Extracted the Workers AI embedding helper into `convex/embeddings.ts`, added a `chunks.by_embedding` vector index, and created `convex/ask.ts` which uses that index for retrieval, calls OpenAI with `[C#]` citations, and records answers/usage in the `messages` collection.
 - Added `scripts/run-f001-harness.ts`, a Bun CLI that sequentially runs `seedGame`, `ingestRulebook`, and `askGameQuestion` (with configurable sample questions) against the deployment referenced by `CONVEX_URL`.
+- Updated `askGameQuestion` to call Convex's native `vectorSearch` (`chunks.by_embedding`) so every stored chunk participates in retrieval instead of slicing an arbitrary in-memory subset.
 
 ## Doc updates needed
 
@@ -40,4 +41,4 @@ Date: 2025-11-17 • Coder: Codex
 ## Improvements / Follow-ups
 
 - Consider wiring a higher-level integration harness once `askGameQuestion` lands so we can smoke the full pipeline (seed → ingest → ask) via a single command.
-- Once Convex exposes first-class vector search helpers, replace the manual cosine-similarity ranking with native `vectorSearch` calls for better scale/perf.
+- Once Convex exposes richer vector-search controls (score cutoffs, async filters), consider tuning the retrieval window so we can surface more than 24 chunks when editions grow.

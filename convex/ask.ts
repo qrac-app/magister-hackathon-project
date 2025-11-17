@@ -7,6 +7,7 @@ import { v } from 'convex/values'
 import { generateEmbeddings, truncateForEmbedding } from './embeddings'
 
 const TOP_CHUNK_LIMIT = 6
+const VECTOR_SEARCH_LIMIT = 24
 
 type CitationLabel = {
   label: string
@@ -61,33 +62,35 @@ export const askGameQuestion = action({
       throw new Error('Failed to generate embedding for the question')
     }
 
-    const candidateChunks = await ctx.runQuery(
-      internal.ask.getChunksForEdition,
+    const vectorResults = await ctx.vectorSearch(
+      'chunks',
+      'by_embedding',
       {
-        editionId: args.editionId,
-        limit: 200,
+        vector: questionEmbedding,
+        limit: VECTOR_SEARCH_LIMIT,
+        filter: (q) => q.eq('gameEditionId', args.editionId),
       },
     )
 
-    if (candidateChunks.length === 0) {
+    if (vectorResults.length === 0) {
       throw new Error('No ingested rulebook content available for this edition')
     }
 
-    const rankedChunks = candidateChunks
-      .map((entry) => ({
-        chunk: entry.chunk,
-        document: entry.document,
-        score: cosineSimilarity(questionEmbedding, entry.chunk.embedding),
-      }))
-      .filter((item) => Number.isFinite(item.score))
-      .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
-      .slice(0, TOP_CHUNK_LIMIT)
+    const chunkIds = vectorResults.map((result) => result._id)
+    const chunksWithDocuments = await ctx.runQuery(
+      internal.ask.getChunksWithDocuments,
+      {
+        chunkIds,
+      },
+    )
 
-    if (rankedChunks.length === 0) {
+    const hydratedChunks = chunksWithDocuments.slice(0, TOP_CHUNK_LIMIT)
+
+    if (hydratedChunks.length === 0) {
       throw new Error('Unable to find relevant rulebook passages for this question')
     }
 
-    const labeledChunks: CitationLabel[] = rankedChunks.map(
+    const labeledChunks: CitationLabel[] = hydratedChunks.map(
       ({ chunk, document }, index) => ({
         label: `C${index + 1}`,
         chunk,
@@ -174,30 +177,6 @@ export const askGameQuestion = action({
   },
 })
 
-function cosineSimilarity(vectorA: number[], vectorB: number[]): number {
-  if (!Array.isArray(vectorA) || !Array.isArray(vectorB)) {
-    return Number.NEGATIVE_INFINITY
-  }
-  const length = Math.min(vectorA.length, vectorB.length)
-  if (length === 0) {
-    return Number.NEGATIVE_INFINITY
-  }
-  let dot = 0
-  let normA = 0
-  let normB = 0
-  for (let i = 0; i < length; i += 1) {
-    const a = vectorA[i]
-    const b = vectorB[i]
-    dot += a * b
-    normA += a * a
-    normB += b * b
-  }
-  if (normA === 0 || normB === 0) {
-    return Number.NEGATIVE_INFINITY
-  }
-  return dot / (Math.sqrt(normA) * Math.sqrt(normB))
-}
-
 export const getEditionForAsk = internalQuery({
   args: {
     editionId: v.id('gameEditions'),
@@ -207,28 +186,29 @@ export const getEditionForAsk = internalQuery({
   },
 })
 
-export const getChunksForEdition = internalQuery({
+export const getChunksWithDocuments = internalQuery({
   args: {
-    editionId: v.id('gameEditions'),
-    limit: v.optional(v.number()),
+    chunkIds: v.array(v.id('chunks')),
   },
   handler: async (ctx, args) => {
-    const limit = args.limit ?? 200
-    const chunks = await ctx.db
-      .query('chunks')
-      .filter((q) => q.eq(q.field('gameEditionId'), args.editionId))
-      .take(limit)
     const documents = new Map<Id<'documents'>, Doc<'documents'> | null>()
-    const results: Array<{ chunk: Doc<'chunks'>; document?: Doc<'documents'> | null }> =
-      []
-    for (const chunk of chunks) {
+    const results: Array<{ chunk: Doc<'chunks'>; document?: Doc<'documents'> | null }> = []
+
+    for (const chunkId of args.chunkIds) {
+      const chunk = await ctx.db.get(chunkId)
+      if (!chunk) {
+        continue
+      }
+
       let document = documents.get(chunk.documentId)
       if (document === undefined) {
         document = await ctx.db.get(chunk.documentId)
         documents.set(chunk.documentId, document ?? null)
       }
+
       results.push({ chunk, document })
     }
+
     return results
   },
 })
