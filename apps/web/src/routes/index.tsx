@@ -81,9 +81,10 @@ function WebMVPShell() {
     try {
       // TODO(convex): Replace with real backend call once F001 is complete
       // For now, stub the response with mock data
+      // Use defaultGame.id as fallback when no game is detected yet
       const response = await askGameQuestion({
         data: {
-          gameId: currentGame.id,
+          gameId: currentGame?.id || defaultGame.id,
           text: question,
         },
       })
