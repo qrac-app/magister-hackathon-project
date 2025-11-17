@@ -1,9 +1,9 @@
 {
-  "plan_slug": "F003-top-10-auto-seeding",
+  "plan_slug": null,
   "current_role": "PLANNER",
-  "state": "handoff",
-  "branch": "feat/F003-top-10-auto-seeding",
-  "msg": "[Reviewer] Next task ready: planner to define next step for F003\nBranch: feat/F003-top-10-auto-seeding\nPath: docs/current/F003-top-10-auto-seeding/design.md (overwrite for next task)\nState: handoff → Planner.",
+  "state": "in_progress",
+  "branch": null,
+  "msg": "Determine which feature/task should be worked on next",
   "autopilot": "off",
-  "last_updated": "2025-11-17T18:20:00Z"
+  "last_updated": "2025-11-17T18:30:00Z"
 }
