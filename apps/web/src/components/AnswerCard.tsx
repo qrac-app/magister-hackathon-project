@@ -3,9 +3,9 @@ import { ExternalLink } from 'lucide-react'
 type Citation = {
   id: string
   documentTitle: string
-  pageStart: number
+  pageStart?: number
   pageEnd?: number
-  snippet: string
+  snippet?: string
   url?: string
 }
 
@@ -48,32 +48,36 @@ export function AnswerCard({
               <div className="flex items-start justify-between gap-2">
                 <div className="flex-1">
                   <p className="font-medium text-slate-200">
-                    {citation.documentTitle}
+                    {citation.url ? (
+                      <a
+                        href={citation.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-cyan-200 underline-offset-4 hover:underline"
+                      >
+                        {citation.documentTitle}
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    ) : (
+                      citation.documentTitle
+                    )}
                   </p>
-                  <p className="mt-1 text-xs text-slate-400">
-                    Page{' '}
-                    {citation.pageStart}
-                    {citation.pageEnd && citation.pageEnd !== citation.pageStart
-                      ? `–${citation.pageEnd}`
-                      : ''}
-                  </p>
+                  {citation.pageStart !== undefined && (
+                    <p className="mt-1 text-xs text-slate-400">
+                      Page{' '}
+                      {citation.pageStart}
+                      {citation.pageEnd &&
+                      citation.pageEnd !== citation.pageStart
+                        ? `–${citation.pageEnd}`
+                        : ''}
+                    </p>
+                  )}
                   {citation.snippet && (
                     <p className="mt-2 text-sm italic text-slate-500">
                       "{citation.snippet}"
                     </p>
                   )}
                 </div>
-                {citation.url && (
-                  <a
-                    href={citation.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-cyan-500/10 hover:text-cyan-300 focus:bg-cyan-500/10 focus:text-cyan-300"
-                    aria-label={`View ${citation.documentTitle} page ${citation.pageStart}`}
-                  >
-                    <ExternalLink className="h-4 w-4" />
-                  </a>
-                )}
               </div>
             </div>
           ))}
@@ -82,4 +86,3 @@ export function AnswerCard({
     </div>
   )
 }
-

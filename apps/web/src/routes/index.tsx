@@ -1,11 +1,9 @@
-import { useState, useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { Loader2 } from 'lucide-react'
 import { useMutation } from 'convex/react'
 import { api } from '#convex/_generated/api'
 
-import { useReadyGamesStub } from '@/data/readyGames'
-import { askGameQuestion } from '@/routes/api.ask'
 import AlphaHeader from '@/components/AlphaHeader'
 import { Drawer } from '@/components/Drawer'
 import { AnswerCard } from '@/components/AnswerCard'
@@ -15,12 +13,39 @@ import { Button } from '@/components/ui/button'
 
 export const Route = createFileRoute('/')({ component: WebMVPShell })
 
+type AskApiCitation = {
+  documentTitle: string
+  pageStart?: number
+  pageEnd?: number
+  sectionPath?: string
+  url?: string
+}
+
+type AskApiSuccess = {
+  ruling: string
+  answer: string
+  citations: AskApiCitation[]
+  game: {
+    id: string
+    title: string
+    editionLabel: string
+    coverImage?: string
+  }
+}
+
+type AskApiError =
+  | { code: 'unidentifiable' }
+  | { code: 'game_not_in_db'; gameName: string }
+  | { code: 'internal_error' }
+  | { code: 'invalid_request' }
+  | { code: 'server_misconfigured' }
+
 type Citation = {
   id: string
   documentTitle: string
-  pageStart: number
+  pageStart?: number
   pageEnd?: number
-  snippet: string
+  snippet?: string
   url?: string
 }
 
@@ -42,38 +67,31 @@ type NotFoundState = {
   gameName?: string
 }
 
-/**
- * F005 T01 — Single-page UI polish with centered input, drawer, and answer card.
- * All backend calls are stubbed until Convex pipeline is ready.
- */
 function WebMVPShell() {
-  const { games, defaultGame } = useReadyGamesStub()
   const addToWaitlist = useMutation(api.waitlist.addToWaitlist)
-  
+
   // UI state
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const [inputValue, setInputValue] = useState('')
   const [hasSubmitted, setHasSubmitted] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  
+
   // Answer state
   const [answer, setAnswer] = useState<AnswerState | null>(null)
   const [notFound, setNotFound] = useState<NotFoundState | null>(null)
-  
+
   // Current game context (for header display) - starts as null (neutral)
   const [currentGame, setCurrentGame] = useState<GameContext | null>(null)
-  
+
   const inputRef = useRef<HTMLInputElement>(null)
-  
+
   // Background image state - starts as undefined (no image)
-  const [backgroundImage, setBackgroundImage] = useState<string | undefined>(undefined)
+  const [backgroundImage, setBackgroundImage] = useState<string | undefined>()
 
   // Update background when game changes
   useEffect(() => {
-    if (currentGame?.coverImage) {
-      setBackgroundImage(currentGame.coverImage)
-    }
+    setBackgroundImage(currentGame?.coverImage ?? undefined)
   }, [currentGame?.coverImage])
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -81,90 +99,95 @@ function WebMVPShell() {
     if (!inputValue.trim() || isLoading) return
 
     const question = inputValue.trim()
-    
+
     // Mark that user has submitted (moves input to bottom)
     setHasSubmitted(true)
-    
+
     // Clear previous answer and notFound state immediately
     setAnswer(null)
     setNotFound(null)
     setError(null)
     setIsLoading(true)
-    
+
     try {
-      // TODO(convex): Replace with real backend call once F001 is complete
-      // For now, stub the response with mock data
-      // Use defaultGame.id as fallback when no game is detected yet
-      const response = await askGameQuestion({
-        data: {
-          gameId: currentGame?.id || defaultGame.id,
-          text: question,
-        },
+      const response = await fetch('/api/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: question }),
       })
 
-      // Simulate streaming delay
-      await new Promise((resolve) => setTimeout(resolve, 800))
+      let payload: AskApiSuccess | AskApiError | null = null
+      try {
+        payload = (await response.json()) as AskApiSuccess | AskApiError
+      } catch {
+        payload = null
+      }
 
-      // Mock game detection: if question mentions a game, set context
-      const detectedGame = detectGameFromQuestion(question, games)
-      
-      // Check if a game name was mentioned but not in our DB
-      const mentionedGameName = detectGameNameFromQuestion(question)
-      
-      if (!detectedGame && mentionedGameName) {
-        // Scenario 2: Game detected but not in our DB
-        setNotFound({
-          type: 'not-in-db',
-          gameName: mentionedGameName,
+      if (response.status === 200 && payload && isAskSuccess(payload)) {
+        const { game } = payload
+        const citations: Citation[] = (payload.citations ?? []).map(
+          (citation, index) => ({
+            id: `citation-${index + 1}`,
+            documentTitle: citation.documentTitle,
+            pageStart: citation.pageStart,
+            pageEnd: citation.pageEnd,
+            snippet: citation.sectionPath ?? '',
+            url: citation.url,
+          }),
+        )
+        // Debug: verify citation URLs coming from backend
+        // eslint-disable-next-line no-console
+        console.info('[web] ask response citations', citations)
+
+        setCurrentGame({
+          id: game.id,
+          name: game.title,
+          edition: game.editionLabel,
+          coverImage: game.coverImage,
+        })
+
+        setAnswer({
+          text: payload.answer,
+          citations,
+          gameContext: {
+            id: game.id,
+            name: game.title,
+            edition: game.editionLabel,
+            coverImage: game.coverImage,
+          },
         })
         setInputValue('')
         return
       }
-      
-      if (!detectedGame && !mentionedGameName) {
-        // Scenario 1: Unidentifiable - no game name detected at all
+
+      if (
+        response.status === 404 &&
+        payload &&
+        isAskError(payload) &&
+        payload.code === 'game_not_in_db'
+      ) {
+        setNotFound({
+          type: 'not-in-db',
+          gameName: payload.gameName,
+        })
+        setInputValue('')
+        return
+      }
+
+      if (
+        response.status === 400 &&
+        payload &&
+        isAskError(payload) &&
+        payload.code === 'unidentifiable'
+      ) {
         setNotFound({
           type: 'unidentifiable',
         })
         setInputValue('')
         return
       }
-      
-      // Game found in our DB - proceed normally
-      const gameChanged = detectedGame && (!currentGame || detectedGame.id !== currentGame.id)
 
-      if (detectedGame && gameChanged) {
-        // Update game context when game is detected or changes
-        setCurrentGame({
-          id: detectedGame.id,
-          name: detectedGame.title,
-          edition: detectedGame.editionLabel,
-          coverImage: detectedGame.coverImage,
-        })
-      }
-
-      // Set answer with appropriate game context
-      setAnswer({
-        text: response.chunks.join(''),
-        citations: response.citations.map((c) => ({
-          ...c,
-          url: `https://example.com/rulebook/${c.id}`, // Stub URL
-        })),
-        gameContext: detectedGame
-          ? {
-              id: detectedGame.id,
-              name: detectedGame.title,
-              edition: detectedGame.editionLabel,
-              coverImage: detectedGame.coverImage,
-            }
-          : currentGame || {
-              id: 'unknown',
-              name: 'Unknown Game',
-              edition: '',
-            },
-      })
-      
-      setInputValue('')
+      setError('Something went wrong. Please try again.')
     } catch (err) {
       console.error('Failed to get answer:', err)
       setError('Something went wrong. Please try again.')
@@ -175,7 +198,7 @@ function WebMVPShell() {
 
   const handleEmailSubmit = async (email: string) => {
     if (!notFound?.gameName) return
-    
+
     await addToWaitlist({
       email,
       gameName: notFound.gameName,
@@ -200,7 +223,7 @@ function WebMVPShell() {
           transform: backgroundImage ? 'scale(1.05)' : 'scale(1)',
         }}
       />
-      
+
       {/* Gradient overlay for legibility */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/40 via-slate-950/30 to-slate-950/50" />
 
@@ -215,24 +238,29 @@ function WebMVPShell() {
       <Drawer isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} />
 
       {/* Main content */}
-      <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 pt-16">
+      <main
+        className={`relative z-10 flex flex-1 flex-col items-center px-4 pt-16 pb-8 ${
+          answer || notFound || isLoading || hasSubmitted
+            ? 'justify-start gap-6'
+            : 'justify-center'
+        }`}
+      >
         {/* Answer card (top-middle when present) */}
         {answer && !isLoading && (
-          <div className="mb-auto mt-8 w-full">
-            <AnswerCard
-              answer={answer.text}
-              citations={answer.citations}
-            />
+          <div className="w-full max-h-[60vh] overflow-y-auto pr-1">
+            <AnswerCard answer={answer.text} citations={answer.citations} />
           </div>
         )}
-        
+
         {/* Not found card (when game not detected or not in DB) */}
         {notFound && !isLoading && (
           <div className="mb-auto mt-8 w-full">
             <NotFoundCard
               type={notFound.type}
               gameName={notFound.gameName}
-              onSubmitEmail={notFound.type === 'not-in-db' ? handleEmailSubmit : undefined}
+              onSubmitEmail={
+                notFound.type === 'not-in-db' ? handleEmailSubmit : undefined
+              }
             />
           </div>
         )}
@@ -252,9 +280,7 @@ function WebMVPShell() {
         {/* Input container */}
         <div
           className={`w-full max-w-2xl transition-all duration-300 ${
-            hasSubmitted
-              ? 'mb-6 mt-auto'
-              : 'mb-auto mt-auto'
+            hasSubmitted ? 'mt-auto' : 'mb-auto mt-auto'
           }`}
         >
           <form onSubmit={handleSubmit} className="relative">
@@ -288,7 +314,7 @@ function WebMVPShell() {
               </span>
             </div>
           )}
-          
+
           {/* Loading state when no answer yet */}
           {isLoading && !answer && hasSubmitted && (
             <div className="mb-auto mt-8 text-center text-slate-400">
@@ -308,50 +334,12 @@ function WebMVPShell() {
   )
 }
 
-/**
- * Stub function to detect game from question text.
- * TODO(convex): Replace with backend LLM-based game detection.
- */
-function detectGameFromQuestion(
-  question: string,
-  games: Array<{ id: string; title: string; editionLabel: string; coverImage: string }>
-): typeof games[0] | null {
-  const lowerQuestion = question.toLowerCase()
-  
-  for (const game of games) {
-    if (lowerQuestion.includes(game.title.toLowerCase())) {
-      return game
-    }
-  }
-  
-  return null
+function isAskSuccess(
+  payload: AskApiSuccess | AskApiError,
+): payload is AskApiSuccess {
+  return (payload as AskApiSuccess).game !== undefined
 }
 
-/**
- * Stub function to detect if a game name is mentioned (even if not in our DB).
- * Returns the game name if detected, null otherwise.
- * TODO(convex): Replace with backend LLM-based game name extraction.
- */
-function detectGameNameFromQuestion(question: string): string | null {
-  // Simple heuristic: look for capitalized words that might be game names
-  // This is a very basic stub - real implementation would use LLM
-  const words = question.split(/\s+/)
-  const capitalizedSequence: string[] = []
-  
-  for (const word of words) {
-    // Check if word starts with capital letter
-    if (word.length > 0 && word[0] === word[0].toUpperCase() && word[0] !== word[0].toLowerCase()) {
-      capitalizedSequence.push(word)
-    } else if (capitalizedSequence.length > 0) {
-      // End of sequence
-      break
-    }
-  }
-  
-  // If we found 1-3 capitalized words in sequence, assume it's a game name
-  if (capitalizedSequence.length >= 1 && capitalizedSequence.length <= 3) {
-    return capitalizedSequence.join(' ')
-  }
-  
-  return null
+function isAskError(payload: AskApiSuccess | AskApiError): payload is AskApiError {
+  return (payload as AskApiError).code !== undefined
 }
