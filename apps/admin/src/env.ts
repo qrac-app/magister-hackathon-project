@@ -4,8 +4,6 @@ import { z } from "zod";
 export const env = createEnv({
   server: {
     SERVER_URL: z.string().url().optional(),
-    REDUCTO_WEBHOOK_SECRET: z.string().min(1),
-    REDUCTO_API_KEY: z.string().min(1),
   },
 
   /**
@@ -26,8 +24,6 @@ export const env = createEnv({
    */
   runtimeEnv: {
     ...import.meta.env,
-    REDUCTO_WEBHOOK_SECRET: process.env.REDUCTO_WEBHOOK_SECRET,
-    REDUCTO_API_KEY: process.env.REDUCTO_API_KEY,
   },
 
   /**
