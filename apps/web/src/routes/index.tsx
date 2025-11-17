@@ -159,8 +159,8 @@ function WebMVPShell() {
       {/* Header */}
       <AlphaHeader
         onMenuClick={() => setIsDrawerOpen(true)}
-        gameName={currentGame.name}
-        gameEdition={currentGame.edition}
+        gameName={currentGame?.name}
+        gameEdition={currentGame?.edition}
       />
 
       {/* Drawer */}
