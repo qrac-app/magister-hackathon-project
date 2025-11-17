@@ -12,6 +12,8 @@ import type * as adminAuth from "../adminAuth.js";
 import type * as adminCandidates from "../adminCandidates.js";
 import type * as adminGameDetails from "../adminGameDetails.js";
 import type * as adminQueue from "../adminQueue.js";
+import type * as ask from "../ask.js";
+import type * as embeddings from "../embeddings.js";
 import type * as ingest from "../ingest.js";
 import type * as rulebookParsing from "../rulebookParsing.js";
 import type * as seed from "../seed.js";
@@ -28,6 +30,8 @@ declare const fullApi: ApiFromModules<{
   adminCandidates: typeof adminCandidates;
   adminGameDetails: typeof adminGameDetails;
   adminQueue: typeof adminQueue;
+  ask: typeof ask;
+  embeddings: typeof embeddings;
   ingest: typeof ingest;
   rulebookParsing: typeof rulebookParsing;
   seed: typeof seed;

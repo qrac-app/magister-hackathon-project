@@ -106,6 +106,10 @@ export default defineSchema({
     sectionPath: v.optional(v.string()),
     embedding: v.array(v.number()),
     createdAt: v.number(),
+  }).vectorIndex('by_embedding', {
+    vectorField: 'embedding',
+    dimensions: 768,
+    filterFields: ['gameEditionId'],
   }),
   messages: defineTable({
     editionId: v.id('gameEditions'),
