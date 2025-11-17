@@ -19,7 +19,7 @@ From the Convex console/CLI, an operator can call a single “prepare game from 
 
 ### T01 — Prepare game from name (Firecrawl discovery only)
 
-Status: [ ] Not started
+Status: [~] In progress
 
 - Acceptance Criteria  
   - [ ] S1 — Convex action to prepare a game by name  
@@ -83,6 +83,21 @@ Status: [ ] Not started
 
 ---
 
+### T03 — Firecrawl official name extraction (BGG title)
+
+Status: [ ] Not started
+
+- Acceptance Criteria  
+  - [ ] S1 — Firecrawl discovery returns an official game name parsed from the BGG page (e.g. `officialName`) alongside existing fields (cover image, publisher site, rulebook candidates).  
+  - [ ] S2 — The orchestrator (`discoverGameSourcesByName`) surfaces `officialName` in its return payload; existing fields remain unchanged.  
+  - [ ] S3 — BGG page scraping captures the title from metadata (e.g. `og:title`/`title`) without requiring BGG API calls.  
+  - [ ] S4 — Unit tests updated to assert `officialName` in the happy path while keeping negative paths stable.  
+
+- Desired Output (optional)  
+  - Firecrawl package returns `officialName` when available from the BGG page; tests cover the field; no behavioral change to ingest/pipeline wiring.
+
+---
+
 ## Optional Notes
 
 - Future F003 work (not in this task):  
@@ -90,4 +105,3 @@ Status: [ ] Not started
   - Add richer failure/audit logging (e.g. an `ingestErrors` collection with per‑run entries) and optional external alerts (Sentry or similar).  
 - This spec intentionally avoids BGG API integration; all discovery is handled via the existing Firecrawl wrapper described in F002.  
 - For the first implementation, it is acceptable that `prepareGameFromName` is only callable from the Convex console/CLI; a nicer Admin “Add game by name” entry point can be added later.  
-
