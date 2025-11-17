@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { Loader2 } from 'lucide-react'
 import { useMutation } from 'convex/react'
-import { api } from 'convex/_generated/api'
+import { api } from '#convex/_generated/api'
 
 import { useReadyGamesStub } from '@/data/readyGames'
 import { askGameQuestion } from '@/routes/api.ask'
