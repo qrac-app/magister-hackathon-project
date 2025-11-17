@@ -22,23 +22,23 @@ From the Convex console/CLI, an operator can call a single “prepare game from 
 Status: [x] Done
 
 - Acceptance Criteria  
-  - [ ] S1 — Convex action to prepare a game by name  
+  - [x] S1 — Convex action to prepare a game by name  
     - There is a Convex action (e.g. `prepareGameFromName(name, publisherId?)`) callable from the Convex console/CLI.  
     - Input: a human‑readable game name string and optional `publisherId`.  
     - The action is idempotent per name: re‑running it for the same game does not create duplicate titles/editions or candidates.  
-  - [ ] S2 — Game title and base edition created or reused, title stays inactive  
+  - [x] S2 — Game title and base edition created or reused, title stays inactive  
     - If no `gameTitle` exists for that name, the action creates a new `gameTitle` with at least: `name`, generated `slug`, optional `publisherNames` / `imageUrl?`, `isActive = false`, and timestamps.  
     - If a `gameTitle` already exists, it is reused and not duplicated; the action does not flip `isActive` to `true` here.  
     - A base `gameEdition` (kind=`"base"`, `isCurrent=true`) exists for the title after the action completes; if one already existed, it is reused rather than duplicated.  
-  - [ ] S3 — Firecrawl discovery is invoked for the edition  
+  - [x] S3 — Firecrawl discovery is invoked for the edition  
     - The action calls the existing F002 Firecrawl discovery wrapper with the edition’s game name (and any obvious hints like publisher name if available), without using the BGG API.  
     - On success, the wrapper writes or updates a set of `sourceCandidates` records for the edition (stored on `gameEditions.sourceCandidates`), including at least `url`, `type`, `confidence`, and timestamps.  
     - If Firecrawl fails or returns no candidates, the action records a failure reason (e.g. `firecrawl_failed` or `no_candidates_found`) in a way the Admin view can eventually inspect (e.g. on the edition’s pipeline state or in an ingest/audit record), but it does not crash the whole process silently.  
-  - [ ] S4 — Pipeline state moves to `waiting_admin`  
+  - [x] S4 — Pipeline state moves to `waiting_admin`  
     - The edition has a simple pipeline state field that is updated by the action (e.g. `discovering` while Firecrawl runs, then `waiting_admin` when candidates are ready for review).  
     - In the “happy path”, after `prepareGameFromName` completes successfully, the edition is left in `waiting_admin` and no ingest has been triggered yet.  
     - In failure paths, the edition’s state is set to an appropriate failure value (e.g. `error`) and the error is captured in text form for later inspection.  
-  - [ ] S5 — No ingest or embeddings triggered yet  
+  - [x] S5 — No ingest or embeddings triggered yet  
     - The action does not call the ingest pipeline; it stops after discovery and state update.  
     - No new `documents` or `chunks` are created by T01; the system is in a “ready for admin review” state rather than a “ready to answer questions” state.  
 
@@ -52,28 +52,28 @@ Status: [x] Done
 Status: [x] Done
 
 - Acceptance Criteria  
-  - [ ] S1 — Admin can see prepared games awaiting review  
+  - [x] S1 — Admin can see prepared games awaiting review  
     - In the Admin app, there is a way to view games/editions whose pipeline state is `waiting_admin`.  
     - For a `waiting_admin` edition prepared by T01, the Admin UI shows: game name, edition label, and current pipeline state.  
     - The view includes the Firecrawl‑discovered `sourceCandidates` for that edition (at least rulebook‑like candidates if present).  
-  - [ ] S2 — Admin can inspect and adjust metadata and rulebook choice  
+  - [x] S2 — Admin can inspect and adjust metadata and rulebook choice  
     - On the same Admin screen (or a linked detail view), the operator can see the candidate URLs with type and confidence.  
     - The operator can select exactly one candidate to treat as the official rulebook URL for this edition.  
     - If necessary, the operator can override the URL (e.g. paste a corrected rulebook link) before activation.  
     - Any edits/selection are persisted so they can be revisited if the ingest fails.  
-  - [ ] S3 — “Activate ingest” button wired to existing ingest pipeline  
+  - [x] S3 — “Activate ingest” button wired to existing ingest pipeline  
     - For a `waiting_admin` edition with a chosen rulebook URL, the Admin view exposes a clear “Activate ingest” (or equivalent) button.  
     - Clicking the button creates or links a `document` record representing the chosen rulebook URL for that edition, consistent with the F001 design (type `rulebook`, language `"en"`, etc.).  
     - The existing ingest pipeline entry point used in F001 (e.g. `ingestRulebook(documentId)` or equivalent) is called for that document; no new ingest logic is reimplemented here.  
-  - [ ] S4 — Edition state transitions across ingest  
+  - [x] S4 — Edition state transitions across ingest  
     - When ingest starts, the edition pipeline state is updated to something like `ingesting`.  
     - On successful completion of the ingest pipeline, the edition becomes `isRulesReady = true` and its pipeline state is updated to `ready` (or the existing “ready to answer questions” state in the system).  
     - On failure, the state moves to a failure value such as `error`, and an error message is recorded (e.g. in an ingest/audit record or on the pipeline object) with enough information for an operator to understand what went wrong.  
-  - [ ] S5 — Admin can see ingest outcome  
+  - [x] S5 — Admin can see ingest outcome  
     - After activation, the Admin UI reflects the latest state (`ingesting`, `ready`, or `error`) without needing to inspect Convex manually.  
     - For failures, the Admin view surfaces a short error summary (even if detailed logs remain in Convex or logs).  
     - At least one end‑to‑end test case is exercised manually: a new game is prepared via `prepareGameFromName`, reviewed in Admin, activated, and ends in a ready state with a visible state change.  
-  - [ ] S6 — Title activation is tied to a ready edition  
+  - [x] S6 — Title activation is tied to a ready edition  
     - Newly created `gameTitle` rows remain with `isActive = false` through preparation and admin approval.  
     - When the first edition for a title successfully completes ingest (embeddings written, `isRulesReady = true`), the parent `gameTitle.isActive` flips to `true`.  
     - Later changes to editions (additional rulebooks, forum documents, retries) do not unset `isActive`; it continues to mean “this title is playable in magister”.  
@@ -88,10 +88,10 @@ Status: [x] Done
 Status: [x] Done
 
 - Acceptance Criteria  
-  - [ ] S1 — Firecrawl discovery returns an official game name parsed from the BGG page (e.g. `officialName`) alongside existing fields (cover image, publisher site, rulebook candidates).  
-  - [ ] S2 — The orchestrator (`discoverGameSourcesByName`) surfaces `officialName` in its return payload; existing fields remain unchanged.  
-  - [ ] S3 — BGG page scraping captures the title from metadata (e.g. `og:title`/`title`) without requiring BGG API calls.  
-  - [ ] S4 — Unit tests updated to assert `officialName` in the happy path while keeping negative paths stable.  
+  - [x] S1 — Firecrawl discovery returns an official game name parsed from the BGG page (e.g. `officialName`) alongside existing fields (cover image, publisher site, rulebook candidates).  
+  - [x] S2 — The orchestrator (`discoverGameSourcesByName`) surfaces `officialName` in its return payload; existing fields remain unchanged.  
+  - [x] S3 — BGG page scraping captures the title from metadata (e.g. `og:title`/`title`) without requiring BGG API calls.  
+  - [x] S4 — Unit tests updated to assert `officialName` in the happy path while keeping negative paths stable.  
 
 - Desired Output (optional)  
   - Firecrawl package returns `officialName` when available from the BGG page; tests cover the field; no behavioral change to ingest/pipeline wiring.

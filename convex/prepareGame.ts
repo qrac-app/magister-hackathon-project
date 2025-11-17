@@ -12,6 +12,8 @@ type RulebookCandidate = {
   url: string
   title?: string
   confidence?: number
+  createdAt: number
+  updatedAt: number
 }
 
 export const prepareGameFromName = action({
@@ -46,6 +48,16 @@ export const prepareGameFromName = action({
       now,
     })
 
+    const pipelineState = edition.pipeline?.state
+    if (pipelineState === 'ingesting' || pipelineState === 'ready' || edition.isRulesReady) {
+      return {
+        status: 'skipped' as const,
+        reason: 'already_ingesting_or_ready' as const,
+        titleId: title._id,
+        editionId: edition._id,
+      }
+    }
+
     await ctx.runMutation(INTERNAL_API.prepareGame.setPipelineState, {
       editionId: edition._id,
       pipeline: {
@@ -59,7 +71,7 @@ export const prepareGameFromName = action({
       const client = createFirecrawlClient({ apiKey, fetchFn: fetch })
       const discovered = await discoverGameSourcesByName(client, name)
 
-      const candidates = buildRulebookCandidates(discovered)
+      const candidates = buildRulebookCandidates(discovered, now)
 
       if (discovered.officialName) {
         await ctx.runMutation(INTERNAL_API.prepareGame.applyOfficialName, {
@@ -301,6 +313,8 @@ export const setCandidatesAndPipeline = internalMutation({
         url: v.string(),
         title: v.optional(v.string()),
         confidence: v.optional(v.number()),
+        createdAt: v.number(),
+        updatedAt: v.number(),
       }),
     ),
   },
@@ -319,13 +333,15 @@ export const setCandidatesAndPipeline = internalMutation({
 
 function buildRulebookCandidates(discovered: {
   rulebookCandidates?: Array<{ url: string; title?: string; confidence?: number }>
-}): RulebookCandidate[] {
+}, now: number): RulebookCandidate[] {
   const candidates = discovered.rulebookCandidates ?? []
   return candidates.map((candidate) => ({
     type: 'rulebook',
     url: candidate.url,
     title: candidate.title,
     confidence: candidate.confidence,
+    createdAt: now,
+    updatedAt: now,
   }))
 }
 
@@ -361,6 +377,12 @@ export type PrepareGameFromNameResult =
       status: 'error'
       reason: 'no_candidates_found' | 'firecrawl_failed'
       message?: string
+      titleId: Id<'gameTitles'>
+      editionId: Id<'gameEditions'>
+    }
+  | {
+      status: 'skipped'
+      reason: 'already_ingesting_or_ready'
       titleId: Id<'gameTitles'>
       editionId: Id<'gameEditions'>
     }

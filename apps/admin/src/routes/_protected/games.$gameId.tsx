@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query'
 import { convexQuery } from '@convex-dev/react-query'
 import { useMutation } from 'convex/react'
 import { api } from '#convex/_generated/api'
+import type { Id } from '#convex/_generated/dataModel'
 import { getSessionToken } from '@/lib/auth'
 import { useState } from 'react'
 import {
@@ -27,15 +28,17 @@ export const Route = createFileRoute('/_protected/games/$gameId')({
 function GameDetailPage() {
   const { gameId } = Route.useParams()
   const token = getSessionToken() || ''
+  const editionId = gameId as Id<'gameEditions'>
   
   // State for candidate selection
   const [selectedRulebookUrl, setSelectedRulebookUrl] = useState<string | null>(null)
   const [selectedForumUrls, setSelectedForumUrls] = useState<string[]>([])
+  const [customRulebookUrl, setCustomRulebookUrl] = useState('')
 
   const { data, isLoading, error, refetch } = useQuery(
     convexQuery(api.adminGameDetails.adminGetGameDetails, {
       token,
-      editionId: gameId as any, // TanStack Router ensures this is a valid ID
+      editionId,
     })
   )
 
@@ -55,7 +58,16 @@ function GameDetailPage() {
   }
 
   const handleApprove = async () => {
-    if (!selectedRulebookUrl) return
+    const rulebookUrl = selectedRulebookUrl?.trim()
+    if (!rulebookUrl) {
+      setApproveError('Select a candidate or enter a rulebook URL.')
+      return
+    }
+
+    if (!isValidUrl(rulebookUrl)) {
+      setApproveError('Enter a valid rulebook URL (http/https).')
+      return
+    }
     
     setIsApproving(true)
     setApproveError(null)
@@ -63,13 +75,14 @@ function GameDetailPage() {
     try {
       await approveEditionSources({
         token,
-        editionId: gameId as any,
-        rulebookUrl: selectedRulebookUrl,
+        editionId,
+        rulebookUrl,
         forumUrls: selectedForumUrls.length > 0 ? selectedForumUrls : undefined,
       })
       refetch()
       setSelectedRulebookUrl(null)
       setSelectedForumUrls([])
+      setCustomRulebookUrl('')
     } catch (err) {
       setApproveError((err as Error).message || 'Failed to approve sources')
     } finally {
@@ -93,6 +106,16 @@ function GameDetailPage() {
         return 'text-gray-400'
       default:
         return 'text-slate-400'
+    }
+  }
+
+  const isValidUrl = (value: string | null) => {
+    if (!value) return false
+    try {
+      new URL(value)
+      return true
+    } catch (error) {
+      return false
     }
   }
 
@@ -262,7 +285,7 @@ function GameDetailPage() {
             Source Approval Required
           </h2>
           <p className="text-yellow-300 mb-6">
-            Select a rulebook and optionally up to 2 forum threads to begin ingestion.
+            Select a rulebook (or paste a custom URL) and optionally up to 2 forum threads to begin ingestion.
           </p>
 
           {/* Rulebook Candidates */}
@@ -275,14 +298,17 @@ function GameDetailPage() {
                 .filter((c) => c.type === 'rulebook')
                 .map((candidate, idx) => (
                   <label
-                    key={idx}
+                    key={candidate.url ?? `rulebook-${idx}`}
                     className="flex items-center gap-4 p-4 bg-slate-900/50 rounded-lg border border-slate-700 hover:border-cyan-500 cursor-pointer transition-colors"
                   >
                     <input
                       type="radio"
                       name="rulebook"
                       checked={selectedRulebookUrl === candidate.url}
-                      onChange={() => setSelectedRulebookUrl(candidate.url)}
+                      onChange={() => {
+                        setSelectedRulebookUrl(candidate.url)
+                        setCustomRulebookUrl('')
+                      }}
                       className="w-4 h-4 text-cyan-500"
                     />
                     <div className="flex-1">
@@ -310,6 +336,28 @@ function GameDetailPage() {
             </div>
           </div>
 
+          {/* Manual override */}
+          <div className="mb-6">
+            <h3 className="text-lg font-medium text-white mb-3">
+              Or enter a custom rulebook URL
+            </h3>
+            <div className="flex flex-col gap-3">
+              <input
+                type="url"
+                value={customRulebookUrl}
+                onChange={(e) => {
+                  setCustomRulebookUrl(e.target.value)
+                  setSelectedRulebookUrl(e.target.value || null)
+                }}
+                placeholder="https://example.com/rulebook.pdf"
+                className="w-full rounded-md border border-slate-700 bg-slate-900/60 px-3 py-2 text-white placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none"
+              />
+              <p className="text-sm text-gray-300">
+                Use this if the correct rulebook URL is not listed above. Must be a full http/https URL.
+              </p>
+            </div>
+          </div>
+
           {/* Forum Candidates */}
           {data.sourceCandidates.some((c) => c.type === 'bgg_forum') && (
             <div className="mb-6">
@@ -321,7 +369,7 @@ function GameDetailPage() {
                   .filter((c) => c.type === 'bgg_forum')
                   .map((candidate, idx) => (
                     <label
-                      key={idx}
+                      key={candidate.url ?? `forum-${idx}`}
                       className="flex items-center gap-4 p-4 bg-slate-900/50 rounded-lg border border-slate-700 hover:border-cyan-500 cursor-pointer transition-colors"
                     >
                       <input
@@ -363,6 +411,7 @@ function GameDetailPage() {
               )}
             </div>
             <button
+              type="button"
               onClick={handleApprove}
               disabled={!selectedRulebookUrl || isApproving}
               className="flex items-center gap-2 px-6 py-3 bg-cyan-500 hover:bg-cyan-600 disabled:bg-slate-600 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition-colors shadow-lg shadow-cyan-500/20 disabled:shadow-none"
@@ -426,4 +475,3 @@ function GameDetailPage() {
     </div>
   )
 }
-

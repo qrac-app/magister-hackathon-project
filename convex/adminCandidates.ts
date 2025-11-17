@@ -7,7 +7,6 @@ import { query, mutation, action, internalMutation } from './_generated/server'
 import { v } from 'convex/values'
 import { api, internal } from './_generated/api'
 import { assertAdmin } from './adminAuth'
-import { createReductoClient } from '@magister/reducto'
 
 const INTERNAL_API = internal as Record<string, any>
 const PUBLIC_API = api as Record<string, any>
@@ -88,20 +87,24 @@ export const adminApproveEditionSources = mutation({
       throw new Error('Edition is not in waiting_admin state')
     }
 
-    // Validate that selected URLs exist in candidates
     const candidates = edition.sourceCandidates || []
+    const trimmedRulebookUrl = args.rulebookUrl.trim()
     const rulebookCandidate = candidates.find(
-      (c) => c.type === 'rulebook' && c.url === args.rulebookUrl
+      (c) => c.type === 'rulebook' && c.url === trimmedRulebookUrl
     )
-    if (!rulebookCandidate) {
-      throw new Error('Selected rulebook URL is not a valid candidate')
+    const isManualRulebook = !rulebookCandidate
+
+    if (!isValidHttpUrl(trimmedRulebookUrl)) {
+      throw new Error('Rulebook URL must be a valid http(s) URL')
     }
+
+    const forumUrls = (args.forumUrls ?? []).map((url) => url.trim()).filter(Boolean)
 
     const upsertResult = await ctx.runMutation(INTERNAL_API.adminCandidates.upsertDocumentsForApproval, {
       editionId: args.editionId,
-      rulebookUrl: args.rulebookUrl,
-      forumUrls: args.forumUrls?.slice(0, 2) ?? [],
-      rulebookTitle: rulebookCandidate.title || 'Rulebook',
+      rulebookUrl: trimmedRulebookUrl,
+      forumUrls: forumUrls.slice(0, 2),
+      rulebookTitle: rulebookCandidate?.title || (isManualRulebook ? 'Manual rulebook' : 'Rulebook'),
       now,
     })
 
@@ -296,3 +299,12 @@ export const finalizeIngestFromParse = action({
     }
   },
 })
+
+function isValidHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'http:' || url.protocol === 'https:'
+  } catch (error) {
+    return false
+  }
+}
