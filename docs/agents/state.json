@@ -5,5 +5,5 @@
   "branch": "feat/F003-top-10-auto-seeding",
   "msg": "[Coder] F003 ready for review\nBranch: feat/F003-top-10-auto-seeding\nPaths: convex/adminCandidates.ts, convex/prepareGame.ts, convex/ingest.ts, packages/firecrawl/*, scripts/firecrawl-discover.ts, docs/current/F003-top-10-auto-seeding/*\nSummary: prepare action, Firecrawl official name/pub link, admin approve triggers Reducto->ingest, title activates post-embeddings. Web/admin lint/ts still red baseline.",
   "autopilot": "off",
-  "last_updated": "2025-11-17T04:30:00.000Z"
+  "last_updated": "2025-11-17T17:35:19Z"
 }
