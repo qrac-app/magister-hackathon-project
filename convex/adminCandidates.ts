@@ -3,8 +3,9 @@
  * Handles Firecrawl-discovered source candidates and admin approval workflow
  */
 
-import { query, mutation } from './_generated/server'
+import { query, mutation, action, internalMutation, internalQuery } from './_generated/server'
 import { v } from 'convex/values'
+import { api } from './_generated/api'
 import { assertAdmin } from './adminAuth'
 
 /**
@@ -92,49 +93,13 @@ export const adminApproveEditionSources = mutation({
       throw new Error('Selected rulebook URL is not a valid candidate')
     }
 
-    // Check for existing documents to avoid duplicates
-    const existingDocs = await ctx.db
-      .query('documents')
-      .filter((q) => q.eq(q.field('gameEditionId'), args.editionId))
-      .collect()
-
-    const existingUrls = new Set(existingDocs.map((d) => d.sourceUrl))
-
-    // Create document for rulebook if not exists
-    if (!existingUrls.has(args.rulebookUrl)) {
-      await ctx.db.insert('documents', {
-        gameEditionId: args.editionId,
-        type: 'rulebook',
-        sourceUrl: args.rulebookUrl,
-        title: rulebookCandidate.title || 'Rulebook',
-        language: 'en',
-        isOfficial: true,
-        createdAt: now,
-        updatedAt: now,
-      })
-    }
-
-    // Create documents for forums (max 2)
-    const forumUrls = args.forumUrls?.slice(0, 2) || []
-    for (const forumUrl of forumUrls) {
-      if (!existingUrls.has(forumUrl)) {
-        const forumCandidate = candidates.find(
-          (c) => c.type === 'bgg_forum' && c.url === forumUrl
-        )
-        if (forumCandidate) {
-          await ctx.db.insert('documents', {
-            gameEditionId: args.editionId,
-            type: 'forum',
-            sourceUrl: forumUrl,
-            title: forumCandidate.title || 'Forum Thread',
-            language: 'en',
-            isOfficial: false,
-            createdAt: now,
-            updatedAt: now,
-          })
-        }
-      }
-    }
+    const upsertResult = await ctx.runMutation(internal.adminCandidates.upsertDocumentsForApproval, {
+      editionId: args.editionId,
+      rulebookUrl: args.rulebookUrl,
+      forumUrls: args.forumUrls?.slice(0, 2) ?? [],
+      rulebookTitle: rulebookCandidate.title || 'Rulebook',
+      now,
+    })
 
     // Transition pipeline state to 'ingesting'
     await ctx.db.patch(args.editionId, {
@@ -146,17 +111,11 @@ export const adminApproveEditionSources = mutation({
       updatedAt: now,
     })
 
-    // Create initial ingest job (fetchDocs step)
-    await ctx.db.insert('ingestJobs', {
-      gameEditionId: args.editionId,
-      step: 'fetchDocs',
-      status: 'queued',
-      attempt: 1,
-      createdAt: now,
+    // Kick off real ingest in the background
+    await ctx.scheduler.runAfter(0, api.adminCandidates.runEditionIngest, {
+      editionId: args.editionId,
+      documentId: upsertResult.rulebookDocumentId,
     })
-
-    // TODO: In a real implementation, this would trigger a Trigger.dev workflow
-    // or other async ingest pipeline. For now, we just create the job record.
 
     return {
       success: true,
@@ -166,3 +125,134 @@ export const adminApproveEditionSources = mutation({
   },
 })
 
+export const runEditionIngest = action({
+  args: {
+    editionId: v.id('gameEditions'),
+    documentId: v.id('documents'),
+  },
+  handler: async (ctx, args) => {
+    try {
+      const ingestResult = await ctx.runAction(api.ingest.ingestRulebook, {
+        documentId: args.documentId,
+      })
+
+      await ctx.runMutation(internal.adminCandidates.markEditionReadyWithPipeline, {
+        editionId: args.editionId,
+        documentId: args.documentId,
+      })
+
+      return ingestResult
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      await ctx.runMutation(internal.adminCandidates.markEditionIngestError, {
+        editionId: args.editionId,
+        message,
+      })
+      throw error
+    }
+  },
+})
+
+export const upsertDocumentsForApproval = internalMutation({
+  args: {
+    editionId: v.id('gameEditions'),
+    rulebookUrl: v.string(),
+    forumUrls: v.array(v.string()),
+    rulebookTitle: v.string(),
+    now: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const existingDocs = await ctx.db
+      .query('documents')
+      .filter((q) => q.eq(q.field('gameEditionId'), args.editionId))
+      .collect()
+
+    const existingUrls = new Map(existingDocs.map((d) => [d.sourceUrl, d]))
+
+    let rulebookDocumentId = existingUrls.get(args.rulebookUrl)?._id
+    if (!rulebookDocumentId) {
+      rulebookDocumentId = await ctx.db.insert('documents', {
+        gameEditionId: args.editionId,
+        type: 'rulebook',
+        sourceUrl: args.rulebookUrl,
+        title: args.rulebookTitle,
+        language: 'en',
+        isOfficial: true,
+        createdAt: args.now,
+        updatedAt: args.now,
+      })
+    }
+
+    const forumUrls = args.forumUrls.slice(0, 2)
+    for (const forumUrl of forumUrls) {
+      if (existingUrls.has(forumUrl)) continue
+      await ctx.db.insert('documents', {
+        gameEditionId: args.editionId,
+        type: 'forum',
+        sourceUrl: forumUrl,
+        title: 'Forum Thread',
+        language: 'en',
+        isOfficial: false,
+        createdAt: args.now,
+        updatedAt: args.now,
+      })
+    }
+
+    return { rulebookDocumentId }
+  },
+})
+
+export const markEditionReadyWithPipeline = internalMutation({
+  args: {
+    editionId: v.id('gameEditions'),
+    documentId: v.id('documents'),
+  },
+  handler: async (ctx, args) => {
+    // Ensure edition exists
+    const edition = await ctx.db.get(args.editionId)
+    if (!edition) return
+
+    const now = Date.now()
+
+    await ctx.db.patch(args.editionId, {
+      isRulesReady: true,
+      pipeline: {
+        state: 'ready',
+        progressPct: 100,
+        lastUpdated: now,
+      },
+      updatedAt: now,
+    })
+
+    // Promote parent title to active
+    const title = await ctx.db.get(edition.gameTitleId)
+    if (title && !title.isActive) {
+      await ctx.db.patch(title._id, {
+        isActive: true,
+        updatedAt: now,
+      })
+    }
+
+    await ctx.db.patch(args.documentId, {
+      updatedAt: now,
+    })
+  },
+})
+
+export const markEditionIngestError = internalMutation({
+  args: {
+    editionId: v.id('gameEditions'),
+    message: v.string(),
+  },
+  handler: async (ctx, args) => {
+    await ctx.db.patch(args.editionId, {
+      pipeline: {
+        state: 'error',
+        progressPct: 0,
+        lastUpdated: Date.now(),
+        errorMessage: args.message,
+      },
+      updatedAt: Date.now(),
+    })
+  },
+})

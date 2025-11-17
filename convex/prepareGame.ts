@@ -61,6 +61,13 @@ export const prepareGameFromName = action({
 
       const candidates = buildRulebookCandidates(discovered)
 
+      if (discovered.officialName) {
+        await ctx.runMutation(INTERNAL_API.prepareGame.applyOfficialName, {
+          titleId: title._id,
+          officialName: discovered.officialName,
+        })
+      }
+
       if (discovered.coverImageUrl && !title.imageUrl) {
         await ctx.runMutation(INTERNAL_API.prepareGame.setTitleImageIfMissing, {
           titleId: title._id,
@@ -261,6 +268,25 @@ export const setTitleImageIfMissing = internalMutation({
     if (title.imageUrl) return
     await ctx.db.patch(args.titleId, {
       imageUrl: args.imageUrl,
+      updatedAt: Date.now(),
+    })
+  },
+})
+
+export const applyOfficialName = internalMutation({
+  args: {
+    titleId: v.id('gameTitles'),
+    officialName: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const title = await ctx.db.get(args.titleId)
+    if (!title) return
+
+    const normalized = args.officialName.trim()
+    if (normalized.length === 0 || normalized === title.name) return
+
+    await ctx.db.patch(args.titleId, {
+      name: normalized,
       updatedAt: Date.now(),
     })
   },
