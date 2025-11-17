@@ -50,6 +50,7 @@ describe('discoverGameSourcesByName', () => {
             ],
             metadata: {
               ogImage: 'https://cf.geekdo-images.com/yLZJCVLlIx4c7eJEWUNJ7w__opengraph/img/cover.jpg',
+              ogTitle: 'Wingspan',
             },
           }
         }
@@ -72,6 +73,7 @@ describe('discoverGameSourcesByName', () => {
     expect(result.bggGameUrl).toBe('https://boardgamegeek.com/boardgame/266192/wingspan')
     expect(result.coverImageUrl).toContain('cf.geekdo-images.com')
     expect(result.publisherSiteUrl).toBe('https://stonemaiergames.com/games/wingspan/')
+    expect(result.officialName).toBe('Wingspan')
     expect(result.rulebookCandidates.length).toBeGreaterThan(0)
     expect(result.rulebookCandidates[0].url).toContain('rulebook.pdf')
     expect(result.rulebookCandidates[0].confidence).toBeGreaterThanOrEqual(0.6)
@@ -111,6 +113,7 @@ describe('discoverGameSourcesByName', () => {
             links: [], // No publisher site link
             metadata: {
               ogImage: 'https://cf.geekdo-images.com/test-cover.jpg',
+              ogTitle: 'Test Game Title',
             },
           }
         }
@@ -123,6 +126,7 @@ describe('discoverGameSourcesByName', () => {
     expect(result.bggGameUrl).toBe('https://boardgamegeek.com/boardgame/12345/test-game')
     expect(result.coverImageUrl).toContain('test-cover.jpg')
     expect(result.publisherSiteUrl).toBeNull()
+    expect(result.officialName).toBe('Test Game Title')
     expect(result.rulebookCandidates).toEqual([])
   })
 
@@ -170,4 +174,3 @@ describe('discoverGameSourcesByName', () => {
  * - Test confidence scoring edge cases
  * - Test with real Firecrawl API (integration tests, separate from unit tests)
  */
-

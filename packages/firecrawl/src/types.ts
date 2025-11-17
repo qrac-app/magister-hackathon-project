@@ -61,6 +61,7 @@ export type RulebookCandidate = {
  */
 export type DiscoveredGameSources = {
   bggGameUrl: string | null
+  officialName: string | null
   coverImageUrl: string | null
   publisherSiteUrl: string | null
   rulebookCandidates: RulebookCandidate[]
@@ -78,7 +79,7 @@ export type BGGGameSearchResult = {
  * Result from scraping a BGG game page
  */
 export type BGGGamePageData = {
+  officialName: string | null
   coverImageUrl: string | null
   publisherSiteUrl: string | null
 }
-

@@ -71,7 +71,7 @@ export async function searchBGGGame(
 }
 
 /**
- * Scrapes a BGG game page to extract cover image and official website link.
+ * Scrapes a BGG game page to extract cover image, official name, and official website link.
  * 
  * @param client - Firecrawl client instance
  * @param bggGameUrl - URL of the BGG game page
@@ -93,6 +93,7 @@ export async function scrapeBGGGamePage(
 
     let coverImageUrl: string | null = null
     let publisherSiteUrl: string | null = null
+    let officialName: string | null = null
 
     // Extract cover image from metadata (og:image)
     if (scraped.metadata?.ogImage) {
@@ -101,21 +102,19 @@ export async function scrapeBGGGamePage(
       coverImageUrl = String(scraped.metadata['og:image'])
     }
 
-    // Extract official website link from the links array
-    // BGG typically has a section with "Official Links" that includes the publisher site
-    // We look for links that are NOT boardgamegeek.com and appear to be official sites
-    if (scraped.links && scraped.links.length > 0) {
-      // Common publisher domains and patterns
-      const publisherPatterns = [
-        /stonemaiergames\.com/i,
-        /fantasyflightgames\.com/i,
-        /zmangames\.com/i,
-        /asmodee\.com/i,
-        /boardgame.*\.com/i,
-        /games.*\.com/i,
-      ]
+    // Extract official game name from metadata
+    const metaTitle =
+      scraped.metadata?.ogTitle ||
+      scraped.metadata?.['og:title'] ||
+      scraped.metadata?.title ||
+      scraped.metadata?.['twitter:title']
+    if (typeof metaTitle === 'string' && metaTitle.trim().length > 0) {
+      officialName = metaTitle.trim()
+    }
 
-      // Filter out BGG internal links and common non-publisher sites
+    // Extract official website link from the links array
+    // Prefer the first non-BGG external link after filtering marketplaces/social
+    if (scraped.links && scraped.links.length > 0) {
       const externalLinks = scraped.links.filter((link) => {
         const url = link.toLowerCase()
         return (
@@ -131,31 +130,22 @@ export async function scrapeBGGGamePage(
         )
       })
 
-      // Try to find a publisher site using patterns
-      for (const link of externalLinks) {
-        for (const pattern of publisherPatterns) {
-          if (pattern.test(link)) {
-            publisherSiteUrl = link
-            break
-          }
-        }
-        if (publisherSiteUrl) break
-      }
-
-      // If no pattern match, take the first external link that looks like a homepage
-      if (!publisherSiteUrl && externalLinks.length > 0) {
-        // Prefer links that don't have deep paths (likely homepage)
+      if (externalLinks.length > 0) {
         const homepageCandidate = externalLinks.find((link) => {
-          const url = new URL(link)
-          return url.pathname === '/' || url.pathname.length < 20
+          try {
+            const url = new URL(link)
+            return url.pathname === '/' || url.pathname.length < 20
+          } catch (error) {
+            return false
+          }
         })
-        if (homepageCandidate) {
-          publisherSiteUrl = homepageCandidate
-        }
+
+        publisherSiteUrl = homepageCandidate ?? externalLinks[0]
       }
     }
 
     return {
+      officialName,
       coverImageUrl,
       publisherSiteUrl,
     }
@@ -250,4 +240,3 @@ export async function discoverRulebookCandidatesFromPublisher(
     )
   }
 }
-

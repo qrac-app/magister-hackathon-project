@@ -50,6 +50,7 @@ export async function discoverGameSourcesByName(
   // Initialize result with null/empty values
   const result: DiscoveredGameSources = {
     bggGameUrl: null,
+    officialName: null,
     coverImageUrl: null,
     publisherSiteUrl: null,
     rulebookCandidates: [],
@@ -72,6 +73,7 @@ export async function discoverGameSourcesByName(
 
     result.coverImageUrl = bggPageData.coverImageUrl
     result.publisherSiteUrl = bggPageData.publisherSiteUrl
+    result.officialName = bggPageData.officialName
 
     // Step 3: If publisher site found, discover rulebook candidates
     if (result.publisherSiteUrl) {
@@ -92,4 +94,3 @@ export async function discoverGameSourcesByName(
     )
   }
 }
-
