@@ -116,18 +116,38 @@ export async function scrapeBGGGamePage(
     // Prefer the first non-BGG external link after filtering marketplaces/social
     if (scraped.links && scraped.links.length > 0) {
       const externalLinks = scraped.links.filter((link) => {
-        const url = link.toLowerCase()
-        return (
-          !url.includes('boardgamegeek.com') &&
-          !url.includes('amazon.com') &&
-          !url.includes('ebay.com') &&
-          !url.includes('youtube.com') &&
-          !url.includes('twitter.com') &&
-          !url.includes('facebook.com') &&
-          !url.includes('instagram.com') &&
-          !url.includes('kickstarter.com') &&
-          (url.startsWith('http://') || url.startsWith('https://'))
-        )
+        try {
+          const parsed = new URL(link)
+          const host = parsed.hostname.toLowerCase()
+
+          const bannedHosts = [
+            'boardgamegeek.com',
+            'www.boardgamegeek.com',
+            'rpggeek.com',
+            'www.rpggeek.com',
+            'videogamegeek.com',
+            'www.videogamegeek.com',
+            'cf.geekdo-images.com',
+          ]
+
+          if (bannedHosts.some((banned) => host === banned || host.endsWith(`.${banned}`))) {
+            return false
+          }
+
+          const hostContains = (needle: string) => host.includes(needle)
+
+          return (
+            !hostContains('amazon.') &&
+            !hostContains('ebay.') &&
+            !hostContains('youtube.') &&
+            !hostContains('twitter.') &&
+            !hostContains('facebook.') &&
+            !hostContains('instagram.') &&
+            !hostContains('kickstarter.')
+          )
+        } catch (error) {
+          return false
+        }
       })
 
       if (externalLinks.length > 0) {
