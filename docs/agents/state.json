@@ -1,9 +1,9 @@
 {
-  "plan_slug": null,
-  "current_role": "PLANNER",
-  "state": "in_progress",
-  "branch": null,
-  "msg": "Determine which feature/task should be worked on next",
+  "plan_slug": "F003-top-10-auto-seeding",
+  "current_role": "CODER",
+  "state": "handoff",
+  "branch": "feat/F003-top-10-auto-seeding",
+  "msg": "[Planner] Feature kickoff ready\nBranch: feat/F003-top-10-auto-seeding\nCurrent task: T01 — Prepare game from name\nPath: docs/current/F003-top-10-auto-seeding/design.md (authored)\nPlain-language ACs/Test Plan included. Keep changes minimal; enforce Boundary Gate.",
   "autopilot": "off",
-  "last_updated": "2025-11-17T03:59:35.000Z"
+  "last_updated": "2025-11-17T04:10:00.000Z"
 }
