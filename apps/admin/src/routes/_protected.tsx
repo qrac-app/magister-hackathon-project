@@ -80,6 +80,7 @@ function ProtectedLayout() {
                 {currentUser.email} ({currentUser.role})
               </span>
               <button
+                type="button"
                 onClick={() => {
                   clearSessionToken()
                   navigate({ to: '/login' })
@@ -100,4 +101,3 @@ function ProtectedLayout() {
     </div>
   )
 }
-

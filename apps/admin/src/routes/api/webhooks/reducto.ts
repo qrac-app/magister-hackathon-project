@@ -9,6 +9,7 @@ import { env } from '@/env'
 import {
   normalizeWebhookPayload,
   verifySvixWebhook,
+  type NormalizedReductoWebhook,
 } from '@magister/reducto'
 
 const ROUTE_PATH = '/api/webhooks/reducto'
@@ -34,7 +35,7 @@ async function handle({ request }: { request: Request }) {
 
   const rawBody = await request.text()
 
-  let normalizedPayload
+  let normalizedPayload: NormalizedReductoWebhook
   try {
     const payload = verifySvixWebhook(
       secret,

@@ -3,7 +3,7 @@
  */
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useMutation } from "convex/react";
 import { api } from "#convex/_generated/api";
 import { setSessionToken } from "@/lib/auth";
@@ -19,6 +19,8 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const emailId = useId();
+  const passwordId = useId();
 
   // Convex mutation hook
   const login = useMutation(api.adminAuth.adminLogin);
@@ -61,13 +63,13 @@ function LoginPage() {
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
               <label
-                htmlFor="email"
+                htmlFor={emailId}
                 className="block text-sm font-medium text-gray-300 mb-2"
               >
                 Email
               </label>
               <input
-                id="email"
+                id={emailId}
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -80,13 +82,13 @@ function LoginPage() {
 
             <div>
               <label
-                htmlFor="password"
+                htmlFor={passwordId}
                 className="block text-sm font-medium text-gray-300 mb-2"
               >
                 Password
               </label>
               <input
-                id="password"
+                id={passwordId}
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
