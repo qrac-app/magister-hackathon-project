@@ -64,9 +64,9 @@ Date: 2025-11-17 • Planner
 
 ### T02 — Game discovery & normalization (F005)
 
-- Status: [ ] Not started
+- Status: [x] Done
 - Acceptance Criteria
-  - [ ] S1 — Backend detection action with OpenAI + `gameTitles`
+  - [x] S1 — Backend detection action with OpenAI + `gameTitles`
     - Add a Convex action (e.g., `detectGameForQuestion`) in `convex/ask.ts` that accepts `{ questionText }`.
     - It loads known games from the `gameTitles` collection (including inactive ones) and passes an array of `{ id, name }` plus the user question to OpenAI via `@magister/openai-client`.
     - The OpenAI prompt clearly specifies the exact JSON shape it must return:
@@ -81,7 +81,7 @@ Date: 2025-11-17 • Planner
       - `clear_match`: question is clearly about exactly one known game; `gameId` must be one of the provided IDs.
       - `no_match`: question is about a board game, but none of the provided titles; `gameId` must be `null`, `normalizedTitle` is the best-guess title.
       - `not_board_game`: not a board-game question or game cannot be identified; both `gameId` and `normalizedTitle` must be `null`.
-  - [ ] S2 — Detection result mapped to DB entities using `isActive`
+  - [x] S2 — Detection result mapped to DB entities using `isActive`
     - The detection action interprets the model response and returns a simplified union:
       ```ts
       type DetectGameResult =
@@ -107,7 +107,7 @@ Date: 2025-11-17 • Planner
         - If not found → treat as `status: 'unidentifiable'`.
         - If found and `gameTitle.isActive === true` → `status: 'ok'`, returning its ID, canonical name, and optional `imageUrl` as `coverImage`.
         - If found and `gameTitle.isActive === false` → `status: 'not_in_db'` with `gameName = gameTitle.name` (detected game but not yet queryable).
-  - [ ] S3 — HTTP API semantics (400 vs 404 vs 200)
+  - [x] S3 — HTTP API semantics (400 vs 404 vs 200)
     - Update `/api/ask` in `apps/web/src/routes/api.ask.ts` to:
       - Accept `{ text }` only (no `gameId` from the client).
       - Call the Convex detection action first.
@@ -122,20 +122,20 @@ Date: 2025-11-17 • Planner
           game: { id: string; title: string; coverImage?: string; editionLabel: string }
         }
         ```
-  - [ ] S4 — Web client uses normalized backend result
+  - [x] S4 — Web client uses normalized backend result
     - Update `apps/web/src/routes/index.tsx` so that `handleSubmit`:
       - Sends only `{ text }` to `/api/ask` via the existing server function wrapper.
       - On `200`, clears any `NotFoundCard`, updates `currentGame` from the returned canonical `game` object, and shows the answer + citations.
       - On `404` with `code: 'game_not_in_db'`, sets `notFound = { type: 'not-in-db', gameName }` and keeps `answer` null so `NotFoundCard` renders with the email waitlist flow.
       - On `400` with `code: 'unidentifiable'`, sets `notFound = { type: 'unidentifiable' }` and keeps `answer` null.
     - The client no longer depends on a hard-coded `gameId`; it uses whatever normalized game context the backend returns.
-  - [ ] S5 — Waitlist entries use normalized titles
+  - [x] S5 — Waitlist entries use normalized titles
     - When `NotFoundCard` is shown for `type: 'not-in-db'`, the email submission still calls `convex/waitlist.addToWaitlist` but now with the normalized `gameName` from the backend.
     - Resulting `submissionRequests` rows have `gameName` consistent with how we refer to the game internally (canonical DB name when we know the title, model-normalized title otherwise).
-  - [ ] S6 — Stubs replaced but behavior preserved
+  - [x] S6 — Stubs replaced but behavior preserved
     - Remove or sideline local detection stubs (`detectGameFromQuestion`, `detectGameNameFromQuestion`) and the mock `RESPONSES` in the web app so production paths rely on Convex + OpenAI.
     - Preserve existing UI behaviors from T01: “Thinking…” loading state, query lifecycle (new query clears prior answer), and `NotFoundCard` experience remain unchanged aside from using backend-driven data.
-  - [ ] S7 — Quality bar
+  - [x] S7 — Quality bar
     - No new external dependencies added beyond using the existing `@magister/openai-client`.
     - Convex detection and ask actions handle obvious error cases (empty question, missing title, OpenAI errors) with clear messages/logging.
     - Lint and typecheck pass or only fail on pre-existing, documented issues.
