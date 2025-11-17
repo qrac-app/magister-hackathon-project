@@ -1,29 +1,17 @@
-import { createOpenAI } from 'ai'
+import { type ChatMessage } from 'ai'
+import { streamText } from 'ai'
+import { createOpenAI } from '@ai-sdk/openai'
 
-export type ChatMessage = {
-  role: 'system' | 'user' | 'assistant'
-  content: string
-}
-
-export type ChatOptions = {
+type ChatOptions = {
   model?: string
   temperature?: number
   maxTokens?: number
-  stream?: boolean
 }
 
-export type ChatResponse = {
-  message: string
-  citations?: Array<{
-    title?: string
-    pageStart?: number
-    pageEnd?: number
-    sectionPath?: string
-  }>
-  usage?: {
-    promptTokens?: number
-    completionTokens?: number
-  }
+type StreamHandlers = {
+  onToken: (token: string) => void
+  onComplete?: () => void
+  onError?: (error: Error) => void
 }
 
 const DEFAULT_MODEL = 'gpt-4o-mini'
@@ -33,9 +21,7 @@ function getClient() {
   if (!apiKey) {
     throw new Error('Missing OPENAI_API_KEY environment variable')
   }
-  return createOpenAI({
-    apiKey,
-  })
+  return createOpenAI({ apiKey })
 }
 
 export async function callChatModel({
@@ -44,34 +30,19 @@ export async function callChatModel({
 }: {
   messages: ChatMessage[]
   options?: ChatOptions
-}): Promise<ChatResponse> {
+}) {
   const client = getClient()
   const response = await client.chat.completions.create({
     model: options.model ?? DEFAULT_MODEL,
-    messages,
     temperature: options.temperature,
     max_tokens: options.maxTokens,
+    messages,
   })
 
-  const choice = response.choices[0]
-  const content = choice?.message?.content
-  const text =
-    typeof content === 'string'
-      ? content
-      : Array.isArray(content)
-        ? content
-            .map((partial) =>
-              typeof partial === 'string'
-                ? partial
-                : partial?.text
-                  ? partial.text
-                  : '',
-            )
-            .join('')
-        : ''
+  const content = response.choices[0]?.message?.content ?? ''
 
   return {
-    message: text,
+    message: content,
     usage: {
       promptTokens: response.usage?.prompt_tokens ?? undefined,
       completionTokens: response.usage?.completion_tokens ?? undefined,
@@ -82,33 +53,29 @@ export async function callChatModel({
 export async function streamChatModel({
   messages,
   options = {},
-  onToken,
+  handlers,
 }: {
   messages: ChatMessage[]
   options?: ChatOptions
-  onToken: (token: string) => void
-}): Promise<void> {
+  handlers: StreamHandlers
+}) {
   const client = getClient()
-  const stream = await client.chat.completions.create({
-    model: options.model ?? DEFAULT_MODEL,
-    messages,
+  const result = await streamText({
+    model: client.chat(options.model ?? DEFAULT_MODEL),
     temperature: options.temperature,
-    max_tokens: options.maxTokens,
-    stream: true,
+    maxTokens: options.maxTokens,
+    messages,
   })
 
-  for await (const part of stream) {
-    const delta = part.choices[0]?.delta?.content
-    if (!delta) continue
-    if (typeof delta === 'string') {
-      onToken(delta)
-    } else if (Array.isArray(delta)) {
-      for (const entry of delta) {
-        const text = typeof entry === 'string' ? entry : entry?.text ?? ''
-        if (text) {
-          onToken(text)
-        }
+  try {
+    for await (const delta of result.fullStream) {
+      if (delta.type === 'text-delta' && delta.textDelta) {
+        handlers.onToken(delta.textDelta)
       }
     }
+    handlers.onComplete?.()
+  } catch (error) {
+    handlers.onError?.(error as Error)
+    throw error
   }
 }

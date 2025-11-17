@@ -9,6 +9,6 @@
     "src"
   ],
   "dependencies": {
-    "ai": "^3.3.0"
+    "@ai-sdk/openai": "^0.1.4"
   }
 }
