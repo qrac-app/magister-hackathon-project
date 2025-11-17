@@ -8,7 +8,7 @@ import { useQuery } from '@tanstack/react-query'
 import { convexQuery } from '@convex-dev/react-query'
 import { api } from '#convex/_generated/api'
 import { getSessionToken } from '@/lib/auth'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react'
 
 type SortKey = 'popularityScore' | 'lastUpdated' | 'state' | 'name'
@@ -30,6 +30,7 @@ export const Route = createFileRoute('/_protected/queue')({
 
 function QueuePage() {
   const token = getSessionToken() || ''
+  const filterSelectId = useId()
   const [sortBy, setSortBy] = useState<SortKey>('popularityScore')
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc')
   const [filterByState, setFilterByState] = useState<StateFilter>(null)
@@ -115,11 +116,11 @@ function QueuePage() {
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-3xl font-bold text-white">Game Queue</h1>
         <div className="flex items-center gap-4">
-          <label className="text-gray-400 text-sm" htmlFor="state-filter">
+          <label className="text-gray-400 text-sm" htmlFor={filterSelectId}>
             Filter by state:
           </label>
           <select
-            id="state-filter"
+            id={filterSelectId}
             value={filterByState || 'all'}
             onChange={(e) =>
               setFilterByState(
