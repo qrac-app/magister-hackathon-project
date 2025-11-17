@@ -1,14 +1,15 @@
 {
   "name": "@magister/openai-client",
   "version": "0.1.0",
-  "private": true,
-  "type": "module",
   "main": "./src/index.ts",
-  "types": "./src/index.ts",
   "files": [
     "src"
   ],
+  "private": true,
+  "type": "module",
+  "types": "./src/index.ts",
   "dependencies": {
-    "@ai-sdk/openai": "^0.1.4"
+    "@ai-sdk/openai": "^2.0.67",
+    "ai": "^5.0.93"
   }
 }
