@@ -269,51 +269,49 @@ function WebMVPShell() {
       <Drawer isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} />
 
       {/* Main content */}
-      <main
-        className={`relative z-10 flex flex-1 flex-col items-center px-4 pt-16 pb-8 ${
-          answer || notFound || isLoading || hasSubmitted
-            ? "justify-start gap-6"
-            : "justify-center"
-        }`}
-      >
-        {/* Answer card (top-middle when present) */}
-        {answer && !isLoading && (
-          <div className="w-full max-h-[60vh] overflow-y-auto pr-1">
-            <AnswerCard answer={answer.text} citations={answer.citations} />
-          </div>
-        )}
+      <main className="relative z-10 flex flex-1 flex-col px-4 pt-16 pb-8 overflow-hidden">
+        <div
+          className={`flex flex-1 flex-col items-center ${
+            answer || notFound || isLoading || hasSubmitted
+              ? "justify-start gap-6"
+              : "justify-center"
+          } overflow-y-auto pr-1 pt-6 pb-6`}
+        >
+          {/* Answer card (top-middle when present) */}
+          {answer && !isLoading && (
+            <div className="w-full max-w-5xl">
+              <AnswerCard answer={answer.text} citations={answer.citations} />
+            </div>
+          )}
 
-        {/* Not found card (when game not detected or not in DB) */}
-        {notFound && !isLoading && (
-          <div className="mb-auto mt-8 w-full">
-            <NotFoundCard
-              type={notFound.type}
-              gameName={notFound.gameName}
-              onSubmitEmail={
-                notFound.type === "not-in-db" ? handleEmailSubmit : undefined
-              }
-            />
-          </div>
-        )}
+          {/* Not found card (when game not detected or not in DB) */}
+          {notFound && !isLoading && (
+            <div className="mb-auto mt-8 w-full max-w-5xl">
+              <NotFoundCard
+                type={notFound.type}
+                gameName={notFound.gameName}
+                onSubmitEmail={
+                  notFound.type === "not-in-db" ? handleEmailSubmit : undefined
+                }
+              />
+            </div>
+          )}
 
-        {/* Empty state (centered when no answer and no submission yet) */}
-        {!answer && !isLoading && !hasSubmitted && (
-          <div className="mb-auto mt-auto text-center">
-            <h1 className="text-4xl font-bold text-white sm:text-5xl">
-              Ask about board game rules
-            </h1>
-            <p className="mt-4 text-lg text-slate-300">
-              Get instant answers with citations
-            </p>
-          </div>
-        )}
+          {/* Empty state (centered when no answer and no submission yet) */}
+          {!answer && !isLoading && !hasSubmitted && (
+            <div className="mb-auto mt-auto text-center">
+              <h1 className="text-4xl font-bold text-white sm:text-5xl">
+                Ask about board game rules
+              </h1>
+              <p className="mt-4 text-lg text-slate-300">
+                Get instant answers with citations
+              </p>
+            </div>
+          )}
+        </div>
 
         {/* Input container */}
-        <div
-          className={`w-full max-w-2xl transition-all duration-300 ${
-            hasSubmitted ? "mt-auto" : "mb-auto mt-auto"
-          }`}
-        >
+        <div className="mt-6 w-full max-w-2xl mx-auto transition-all duration-300 px-2 sm:px-0">
           <form onSubmit={handleSubmit} className="relative">
             <Input
               ref={inputRef}
@@ -322,12 +320,12 @@ function WebMVPShell() {
               onChange={(e) => setInputValue(e.target.value)}
               placeholder="Ask about any board game..."
               disabled={isLoading}
-              className="w-full rounded-2xl border-white/20 bg-slate-900/80 px-6 py-5 pr-24 text-lg text-white placeholder:text-slate-500 backdrop-blur-sm focus:border-cyan-400 focus:ring-cyan-400/50 disabled:opacity-60"
+              className="w-full rounded-2xl border-white/20 bg-slate-900/80 px-6 py-6 pr-24 text-lg text-white placeholder:text-slate-500 backdrop-blur-sm focus:border-cyan-400 focus:ring-cyan-400/50 disabled:opacity-60"
             />
             <Button
               type="submit"
               disabled={!inputValue.trim() || isLoading}
-              className="absolute right-2 top-1/2 -translate-y-1/2 h-9 rounded-xl bg-cyan-500 px-5 font-semibold text-slate-950 hover:bg-cyan-400 focus:bg-cyan-400 disabled:bg-slate-700 disabled:text-slate-400"
+              className="absolute right-2 top-1/2 -translate-y-1/2 h-11 rounded-xl bg-cyan-500 px-5 font-semibold text-slate-950 hover:bg-cyan-400 focus:bg-cyan-400 disabled:bg-slate-700 disabled:text-slate-400"
             >
               {isLoading ? "Sending..." : "Ask"}
             </Button>

@@ -12,8 +12,6 @@ type RulebookCandidate = {
   url: string
   title?: string
   confidence?: number
-  createdAt: number
-  updatedAt: number
 }
 
 export const prepareGameFromName = action({
@@ -49,7 +47,13 @@ export const prepareGameFromName = action({
     })
 
     const pipelineState = edition.pipeline?.state
-    if (pipelineState === 'ingesting' || pipelineState === 'ready' || edition.isRulesReady) {
+    if (
+      pipelineState === 'discovering' ||
+      pipelineState === 'waiting_admin' ||
+      pipelineState === 'ingesting' ||
+      pipelineState === 'ready' ||
+      edition.isRulesReady
+    ) {
       return {
         status: 'skipped' as const,
         reason: 'already_ingesting_or_ready' as const,
@@ -71,7 +75,7 @@ export const prepareGameFromName = action({
       const client = createFirecrawlClient({ apiKey, fetchFn: fetch })
       const discovered = await discoverGameSourcesByName(client, name)
 
-      const candidates = buildRulebookCandidates(discovered, now)
+      const candidates = buildRulebookCandidates(discovered)
 
       if (discovered.officialName) {
         await ctx.runMutation(INTERNAL_API.prepareGame.applyOfficialName, {
@@ -198,18 +202,17 @@ export const ensureBaseEdition = internalMutation({
       editions.find((ed) => ed.kind === 'base')
 
     if (!existingBase) {
-      const pipeline = {
-        state: 'discovering' as const,
-        progressPct: 0,
-        lastUpdated: args.now,
-      }
       const id = await ctx.db.insert('gameEditions', {
         gameTitleId: args.gameTitleId,
         name: `${args.gameName} (Base)`,
         kind: 'base',
         isCurrent: true,
         isRulesReady: false,
-        pipeline,
+        pipeline: {
+          state: 'idle',
+          progressPct: 0,
+          lastUpdated: args.now,
+        },
         createdAt: args.now,
         updatedAt: args.now,
       })
@@ -313,8 +316,6 @@ export const setCandidatesAndPipeline = internalMutation({
         url: v.string(),
         title: v.optional(v.string()),
         confidence: v.optional(v.number()),
-        createdAt: v.number(),
-        updatedAt: v.number(),
       }),
     ),
   },
@@ -333,15 +334,13 @@ export const setCandidatesAndPipeline = internalMutation({
 
 function buildRulebookCandidates(discovered: {
   rulebookCandidates?: Array<{ url: string; title?: string; confidence?: number }>
-}, now: number): RulebookCandidate[] {
+}): RulebookCandidate[] {
   const candidates = discovered.rulebookCandidates ?? []
   return candidates.map((candidate) => ({
     type: 'rulebook',
     url: candidate.url,
     title: candidate.title,
     confidence: candidate.confidence,
-    createdAt: now,
-    updatedAt: now,
   }))
 }
 

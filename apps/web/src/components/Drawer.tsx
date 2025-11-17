@@ -18,12 +18,15 @@ type DrawerProps = {
 export function Drawer({ isOpen, onClose }: DrawerProps) {
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
-      <SheetContent side="left" className="w-80 max-w-[85vw] bg-slate-900 text-white border-slate-700">
-        <SheetHeader>
+      <SheetContent
+        side="left"
+        className="w-80 max-w-[85vw] bg-slate-900 text-white border-slate-700 px-6 py-6"
+      >
+        <SheetHeader className="px-0">
           <SheetTitle className="text-2xl font-bold text-white">Magister</SheetTitle>
         </SheetHeader>
         
-        <div className="flex h-full flex-col mt-8">
+        <div className="flex h-full flex-col mt-8 space-y-6">
           {/* Content */}
           <nav className="flex-1 space-y-6">
             <div className="space-y-2">
@@ -31,10 +34,10 @@ export function Drawer({ isOpen, onClose }: DrawerProps) {
                 Support
               </h3>
               <a
-                href="mailto:hello@magister.app"
+                href="mailto:support@askmagister.com"
                 className="block rounded-lg px-3 py-2 text-slate-200 transition hover:bg-slate-800 hover:text-white focus:bg-slate-800 focus:text-white"
               >
-                hello@magister.app
+                support@askmagister.com
               </a>
             </div>
 
