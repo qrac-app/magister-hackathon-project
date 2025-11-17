@@ -1,9 +1,9 @@
 {
   "plan_slug": "F003-top-10-auto-seeding",
-  "current_role": "REVIEWER",
+  "current_role": "PLANNER",
   "state": "handoff",
   "branch": "feat/F003-top-10-auto-seeding",
-  "msg": "[Coder] F003 ready for review\nBranch: feat/F003-top-10-auto-seeding\nPaths: convex/adminCandidates.ts, convex/prepareGame.ts, convex/ingest.ts, packages/firecrawl/*, scripts/firecrawl-discover.ts, docs/current/F003-top-10-auto-seeding/*\nSummary: prepare action, Firecrawl official name/pub link, admin approve triggers Reducto->ingest, title activates post-embeddings. Web/admin lint/ts still red baseline.",
+  "msg": "[Reviewer] Next task ready: planner to define next step for F003\nBranch: feat/F003-top-10-auto-seeding\nPath: docs/current/F003-top-10-auto-seeding/design.md (overwrite for next task)\nState: handoff → Planner.",
   "autopilot": "off",
-  "last_updated": "2025-11-17T17:35:19Z"
+  "last_updated": "2025-11-17T18:20:00Z"
 }
