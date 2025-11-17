@@ -24,7 +24,6 @@ import type {
 export function createFirecrawlClient({
   apiKey,
   baseUrl,
-  fetchFn,
 }: CreateFirecrawlClientOptions) {
   if (!apiKey) {
     throw new Error("Firecrawl API key is required");
