@@ -153,19 +153,7 @@ export const runEditionIngest = action({
         })
         reductoJobId = parseStart.jobId
       }
-
-      await waitForReductoCompletion(apiKey, reductoJobId)
-
-      const ingestResult = await ctx.runAction(PUBLIC_API.ingest.ingestRulebook, {
-        documentId: args.documentId,
-      })
-
-      await ctx.runMutation(INTERNAL_API.adminCandidates.markEditionReadyWithPipeline, {
-        editionId: args.editionId,
-        documentId: args.documentId,
-      })
-
-      return ingestResult
+      return { jobId: reductoJobId, started: true }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
       await ctx.runMutation(INTERNAL_API.adminCandidates.markEditionIngestError, {
@@ -281,21 +269,30 @@ export const markEditionIngestError = internalMutation({
   },
 })
 
-async function waitForReductoCompletion(apiKey: string, jobId: string) {
-  const client = createReductoClient({ apiKey })
-  const maxAttempts = 8
-  const delayMs = 1500
+export const finalizeIngestFromParse = action({
+  args: {
+    editionId: v.id('gameEditions'),
+    documentId: v.id('documents'),
+  },
+  handler: async (ctx, args) => {
+    try {
+      const ingestResult = await ctx.runAction(PUBLIC_API.ingest.ingestRulebook, {
+        documentId: args.documentId,
+      })
 
-  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
-    const job = await client.getJob(jobId)
-    if (job.status === 'Completed') {
-      return job
-    }
-    if (job.status === 'Failed' || job.status === 'Error') {
-      throw new Error(`Reducto job ${jobId} failed: ${job.status}`)
-    }
-    await new Promise((resolve) => setTimeout(resolve, delayMs))
-  }
+      await ctx.runMutation(INTERNAL_API.adminCandidates.markEditionReadyWithPipeline, {
+        editionId: args.editionId,
+        documentId: args.documentId,
+      })
 
-  throw new Error(`Reducto job ${jobId} did not complete in time`)
-}
+      return ingestResult
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      await ctx.runMutation(INTERNAL_API.adminCandidates.markEditionIngestError, {
+        editionId: args.editionId,
+        message,
+      })
+      throw error
+    }
+  },
+})

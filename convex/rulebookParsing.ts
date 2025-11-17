@@ -1,6 +1,6 @@
 import type { Id } from './_generated/dataModel'
 import { action, internalMutation, internalQuery } from './_generated/server'
-import { internal } from './_generated/api'
+import { api, internal } from './_generated/api'
 import { v } from 'convex/values'
 
 import { createReductoClient } from '@magister/reducto'
@@ -117,6 +117,14 @@ export const recordReductoResult = action({
           receivedAt: args.receivedAt ?? Date.now(),
         },
       )
+
+    // If parse completed, trigger ingest asynchronously
+    if (args.status.toLowerCase() === 'completed') {
+      await ctx.scheduler.runAfter(0, api.adminCandidates.finalizeIngestFromParse, {
+        editionId: document.gameEditionId,
+        documentId: document._id,
+      })
+    }
   },
 })
 
