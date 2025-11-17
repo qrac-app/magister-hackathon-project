@@ -5,9 +5,12 @@
 
 import { query, mutation, action, internalMutation } from './_generated/server'
 import { v } from 'convex/values'
-import { api } from './_generated/api'
+import { api, internal } from './_generated/api'
 import { assertAdmin } from './adminAuth'
 import { createReductoClient } from '@magister/reducto'
+
+const INTERNAL_API = internal as Record<string, any>
+const PUBLIC_API = api as Record<string, any>
 
 /**
  * T04-S9: Get source candidates for an edition in waiting_admin state
@@ -94,7 +97,7 @@ export const adminApproveEditionSources = mutation({
       throw new Error('Selected rulebook URL is not a valid candidate')
     }
 
-    const upsertResult = await ctx.runMutation(internal.adminCandidates.upsertDocumentsForApproval, {
+    const upsertResult = await ctx.runMutation(INTERNAL_API.adminCandidates.upsertDocumentsForApproval, {
       editionId: args.editionId,
       rulebookUrl: args.rulebookUrl,
       forumUrls: args.forumUrls?.slice(0, 2) ?? [],
@@ -113,7 +116,7 @@ export const adminApproveEditionSources = mutation({
     })
 
     // Kick off real ingest in the background
-    await ctx.scheduler.runAfter(0, api.adminCandidates.runEditionIngest, {
+    await ctx.scheduler.runAfter(0, PUBLIC_API.adminCandidates.runEditionIngest, {
       editionId: args.editionId,
       documentId: upsertResult.rulebookDocumentId,
     })
@@ -133,7 +136,7 @@ export const runEditionIngest = action({
   },
   handler: async (ctx, args) => {
     try {
-      const document = await ctx.runQuery(api.rulebookParsing.getRulebookDocument, {
+      const document = await ctx.runQuery(INTERNAL_API.rulebookParsing.getRulebookDocument, {
         documentId: args.documentId,
       })
 
@@ -145,7 +148,7 @@ export const runEditionIngest = action({
       // Start parse if not already started
       let reductoJobId = document.document.reductoJobId
       if (!reductoJobId) {
-        const parseStart = await ctx.runAction(api.rulebookParsing.startRulebookParse, {
+        const parseStart = await ctx.runAction(PUBLIC_API.rulebookParsing.startRulebookParse, {
           documentId: args.documentId,
         })
         reductoJobId = parseStart.jobId
@@ -153,11 +156,11 @@ export const runEditionIngest = action({
 
       await waitForReductoCompletion(apiKey, reductoJobId)
 
-      const ingestResult = await ctx.runAction(api.ingest.ingestRulebook, {
+      const ingestResult = await ctx.runAction(PUBLIC_API.ingest.ingestRulebook, {
         documentId: args.documentId,
       })
 
-      await ctx.runMutation(internal.adminCandidates.markEditionReadyWithPipeline, {
+      await ctx.runMutation(INTERNAL_API.adminCandidates.markEditionReadyWithPipeline, {
         editionId: args.editionId,
         documentId: args.documentId,
       })
@@ -165,7 +168,7 @@ export const runEditionIngest = action({
       return ingestResult
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
-      await ctx.runMutation(internal.adminCandidates.markEditionIngestError, {
+      await ctx.runMutation(INTERNAL_API.adminCandidates.markEditionIngestError, {
         editionId: args.editionId,
         message,
       })
