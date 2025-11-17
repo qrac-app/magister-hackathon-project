@@ -265,7 +265,7 @@ function WebMVPShell() {
               onChange={(e) => setInputValue(e.target.value)}
               placeholder="Ask about any board game..."
               disabled={isLoading}
-              className="w-full rounded-2xl border-white/20 bg-slate-900/80 px-6 py-4 pr-24 text-lg text-white placeholder:text-slate-500 backdrop-blur-sm focus:border-cyan-400 focus:ring-cyan-400/50 disabled:opacity-60"
+              className="w-full rounded-2xl border-white/20 bg-slate-900/80 px-6 py-5 pr-24 text-lg text-white placeholder:text-slate-500 backdrop-blur-sm focus:border-cyan-400 focus:ring-cyan-400/50 disabled:opacity-60"
             />
             <Button
               type="submit"
