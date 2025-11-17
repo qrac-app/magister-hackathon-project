@@ -265,12 +265,12 @@ function WebMVPShell() {
               onChange={(e) => setInputValue(e.target.value)}
               placeholder="Ask about any board game..."
               disabled={isLoading}
-              className="w-full rounded-2xl border-white/20 bg-slate-900/80 px-6 py-4 text-lg text-white placeholder:text-slate-500 backdrop-blur-sm focus:border-cyan-400 focus:ring-cyan-400/50 disabled:opacity-60"
+              className="w-full rounded-2xl border-white/20 bg-slate-900/80 px-6 py-4 pr-24 text-lg text-white placeholder:text-slate-500 backdrop-blur-sm focus:border-cyan-400 focus:ring-cyan-400/50 disabled:opacity-60"
             />
             <Button
               type="submit"
               disabled={!inputValue.trim() || isLoading}
-              className="absolute bottom-3 right-3 rounded-xl bg-cyan-500 px-6 py-2 font-semibold text-slate-950 hover:bg-cyan-400 focus:bg-cyan-400 disabled:bg-slate-700 disabled:text-slate-400"
+              className="absolute right-2 top-1/2 -translate-y-1/2 h-9 rounded-xl bg-cyan-500 px-5 font-semibold text-slate-950 hover:bg-cyan-400 focus:bg-cyan-400 disabled:bg-slate-700 disabled:text-slate-400"
             >
               {isLoading ? 'Sending...' : 'Ask'}
             </Button>
