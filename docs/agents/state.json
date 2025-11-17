@@ -1,9 +1,9 @@
 {
   "plan_slug": "F005-public-web-mvp",
-  "current_role": "PLANNER",
+  "current_role": "REVIEWER",
   "state": "handoff",
   "branch": "feat/F005-public-web-mvp",
-  "msg": "[Planner] Feature kickoff ready\nBranch: feat/F005-public-web-mvp\nCurrent task: T01 — UI polish v0\nPath: docs/current/F005-public-web-mvp/design.md (authored)\nPlain‑language ACs/Test Plan included. Keep changes minimal; enforce Boundary Gate.",
+  "msg": "[Coder] feat/F005-public-web-mvp ready.\nTask done: T01. Tests: S1–S10 green (lint passed).\nDoc updates needed: none.\nSee coding-notes.md for implementation details.\nChanged paths: styles.css, AlphaHeader.tsx, index.tsx, +Drawer.tsx, +AnswerCard.tsx",
   "autopilot": "off",
   "last_updated": "2025-11-17T00:00:00.000Z"
 }
