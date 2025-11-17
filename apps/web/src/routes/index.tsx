@@ -145,7 +145,7 @@ function WebMVPShell() {
       {/* Background with crossfade */}
       {backgroundImage && (
         <div
-          className="bg-crossfade pointer-events-none absolute inset-0 opacity-20 blur-3xl"
+          className="bg-crossfade pointer-events-none absolute inset-0 opacity-30 blur-2xl"
           style={{
             backgroundImage: `url(${backgroundImage})`,
             backgroundSize: 'cover',
@@ -155,7 +155,7 @@ function WebMVPShell() {
       )}
       
       {/* Gradient overlay for legibility */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/60 to-slate-950/90" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/70 via-slate-950/50 to-slate-950/80" />
 
       {/* Header */}
       <AlphaHeader
