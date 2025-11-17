@@ -114,7 +114,7 @@ function GameDetailPage() {
     try {
       new URL(value)
       return true
-    } catch (error) {
+    } catch (_error) {
       return false
     }
   }
