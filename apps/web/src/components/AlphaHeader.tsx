@@ -1,23 +1,49 @@
-export default function AlphaHeader() {
+import { Menu } from 'lucide-react'
+
+type AlphaHeaderProps = {
+  onMenuClick: () => void
+  gameName?: string
+  gameEdition?: string
+}
+
+/**
+ * Top bar with hamburger menu (left) and game context (right).
+ * F005 T01 S2 — Header/nav layout and states polished
+ */
+export default function AlphaHeader({
+  onMenuClick,
+  gameName,
+  gameEdition,
+}: AlphaHeaderProps) {
   return (
-    <header className="w-full border-b border-white/10 bg-slate-950/80 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 text-white">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 to-indigo-500 font-semibold">
-            M
+    <header
+      className="fixed left-0 right-0 top-0 border-b border-white/10 bg-slate-950/90 backdrop-blur-md"
+      style={{ zIndex: 'var(--z-header)' }}
+    >
+      <div className="flex items-center justify-between px-4 py-3">
+        {/* Hamburger button */}
+        <button
+          type="button"
+          onClick={onMenuClick}
+          className="rounded-lg p-2 text-slate-300 transition hover:bg-slate-800 hover:text-white focus:bg-slate-800 focus:text-white"
+          aria-label="Open menu"
+        >
+          <Menu className="h-6 w-6" />
+        </button>
+
+        {/* Game context (right side) */}
+        {gameName && (
+          <div className="flex items-center gap-3">
+            <div className="text-right">
+              <p className="text-sm font-semibold text-white leading-tight">
+                {gameName}
+              </p>
+              {gameEdition && (
+                <p className="text-xs text-slate-400">{gameEdition}</p>
+              )}
+            </div>
           </div>
-          <div>
-            <p className="text-sm uppercase tracking-[0.3em] text-slate-400">
-              Magister
-            </p>
-            <h1 className="text-lg font-semibold leading-tight">
-              Web Alpha Preview
-            </h1>
-          </div>
-        </div>
-        <span className="rounded-full border border-amber-400/50 bg-amber-400/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-amber-200">
-          Experimental
-        </span>
+        )}
       </div>
     </header>
   )

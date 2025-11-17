@@ -136,3 +136,96 @@ code {
     @apply bg-background text-foreground;
   }
 }
+
+/* F005 UI Polish — Theme tokens and animations */
+:root {
+  /* Spacing scale */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  
+  /* Typography scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  
+  /* Transitions */
+  --transition-fast: 150ms ease-in-out;
+  --transition-base: 250ms ease-in-out;
+  --transition-slow: 400ms ease-in-out;
+  
+  /* Z-index layers */
+  --z-drawer: 50;
+  --z-overlay: 40;
+  --z-header: 30;
+  --z-answer-card: 20;
+}
+
+/* Input transition animation */
+@keyframes input-to-bottom {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(100vh - 100% - 2rem));
+  }
+}
+
+/* Background crossfade */
+.bg-crossfade {
+  transition: background-image var(--transition-slow);
+}
+
+/* Thinking animation */
+@keyframes thinking-pulse {
+  0%, 100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.thinking-dot {
+  animation: thinking-pulse 1.4s ease-in-out infinite;
+}
+
+.thinking-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.thinking-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+/* Focus visible styles */
+:focus-visible {
+  outline: 2px solid oklch(0.7 0.2 200);
+  outline-offset: 2px;
+}
+
+/* Single-page layout utilities */
+.viewport-height {
+  height: 100vh;
+  height: 100dvh; /* dynamic viewport height for mobile */
+}
+
+.no-scroll {
+  overflow: hidden;
+}
+
+/* Mobile keyboard accommodation */
+@media (max-width: 768px) {
+  .viewport-height {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+}
