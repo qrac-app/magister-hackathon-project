@@ -1,9 +1,9 @@
 {
-  "plan_slug": "F001-single-game-foundations",
-  "current_role": "REVIEWER",
-  "state": "handoff",
-  "branch": "feat/F001-single-game-foundations",
-  "msg": "[Coder] T06+T07 ready: ask pipeline + harness added (convex/ask.ts, scripts/run-f001-harness.ts). See coding-notes for commands.",
+  "plan_slug": null,
+  "current_role": "PLANNER",
+  "state": "in_progress",
+  "branch": null,
+  "msg": "Determine which feature/task should be worked on next",
   "autopilot": "off",
-  "last_updated": "2025-11-17T00:00:00.000Z"
+  "last_updated": "2025-11-17T03:59:35.000Z"
 }

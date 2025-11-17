@@ -13,16 +13,16 @@ Legend: [x] done • [>] in progress • [ ] pending
 
 ## v0 Cutline (public MVP, free, Top‑10 only)
 
-1. [ ] F001 - Single-game foundations (backend & RAG)
+1. [x] F001 - Single-game foundations (backend & RAG)
 2. [x] F002 - Firecrawl integration (URL discovery)
 3. [ ] F003 - Top‑10 auto seeding (backend pipeline)
 4. [x] F004 - Web Alpha (chat)
 5. [ ] F005 - Public Web MVP (web)
 6. [x] F006 - Admin v0 (monitor & approve)
 
-## F001 - Single‑game foundations (backend & RAG)
+## F001 - Single-game foundations (backend & RAG)
 
-- Status: planned
+- Status: done
 - Goal: Ingest and answer rules for exactly one chosen game, end‑to‑end, with citations, before scaling to more titles.
 - Scope:
   - Convex base schema for the first game:
