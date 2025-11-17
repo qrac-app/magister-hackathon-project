@@ -59,9 +59,7 @@ function WebMVPShell() {
 
   // Update background when game changes
   useEffect(() => {
-    console.log('currentGame changed:', currentGame)
     if (currentGame?.coverImage) {
-      console.log('Setting background image:', currentGame.coverImage)
       setBackgroundImage(currentGame.coverImage)
     }
   }, [currentGame?.coverImage])
@@ -96,11 +94,9 @@ function WebMVPShell() {
 
       // Mock game detection: if question mentions a game, set context
       const detectedGame = detectGameFromQuestion(question, games)
-      console.log('Detected game:', detectedGame)
       const gameChanged = detectedGame && (!currentGame || detectedGame.id !== currentGame.id)
 
       if (detectedGame && gameChanged) {
-        console.log('Game changed, updating currentGame to:', detectedGame.title)
         // Update game context when game is detected or changes
         setCurrentGame({
           id: detectedGame.id,
