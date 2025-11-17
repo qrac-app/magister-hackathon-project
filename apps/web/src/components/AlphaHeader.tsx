@@ -17,16 +17,17 @@ export default function AlphaHeader({
 }: AlphaHeaderProps) {
   return (
     <header
-      className="fixed left-0 right-0 top-0 border-b border-white/10"
+      className="fixed left-0 right-0 top-0"
       style={{ zIndex: 'var(--z-header)' }}
     >
-      <div className="relative flex items-center justify-center px-4 py-3">
+      <div className="relative flex items-center justify-center px-4 py-4">
         {/* Hamburger button (absolute left) */}
         <button
           type="button"
           onClick={onMenuClick}
-          className="absolute left-4 rounded-lg p-2 text-slate-300 transition hover:bg-slate-800 hover:text-white focus:bg-slate-800 focus:text-white"
+          className="absolute left-4 rounded-lg p-2 text-white/90 backdrop-blur-sm bg-slate-900/30 transition hover:bg-slate-800/60 hover:text-white focus:bg-slate-800/60 focus:text-white shadow-lg"
           aria-label="Open menu"
+          style={{ textShadow: '0 2px 8px rgba(0,0,0,0.5)' }}
         >
           <Menu className="h-6 w-6" />
         </button>
@@ -34,16 +35,27 @@ export default function AlphaHeader({
         {/* Game context (centered, prominent) */}
         {gameName ? (
           <div className="text-center">
-            <h1 className="text-lg font-bold text-white leading-tight">
+            <h1 
+              className="text-xl font-bold text-white leading-tight"
+              style={{ textShadow: '0 2px 12px rgba(0,0,0,0.8), 0 4px 24px rgba(0,0,0,0.4)' }}
+            >
               {gameName}
             </h1>
             {gameEdition && (
-              <p className="text-xs text-slate-400 mt-0.5">{gameEdition}</p>
+              <p 
+                className="text-sm text-slate-200 mt-1"
+                style={{ textShadow: '0 2px 8px rgba(0,0,0,0.6)' }}
+              >
+                {gameEdition}
+              </p>
             )}
           </div>
         ) : (
           <div className="text-center">
-            <h1 className="text-lg font-semibold text-slate-500">
+            <h1 
+              className="text-xl font-semibold text-slate-400"
+              style={{ textShadow: '0 2px 8px rgba(0,0,0,0.6)' }}
+            >
               Magister
             </h1>
           </div>

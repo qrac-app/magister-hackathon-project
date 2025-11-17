@@ -153,14 +153,14 @@ function WebMVPShell() {
           backgroundImage: backgroundImage ? `url(${backgroundImage})` : 'none',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
-          filter: backgroundImage ? 'blur(8px)' : 'none',
-          opacity: backgroundImage ? 0.5 : 0,
+          filter: backgroundImage ? 'blur(4px) brightness(0.8)' : 'none',
+          opacity: backgroundImage ? 0.7 : 0,
           transform: backgroundImage ? 'scale(1.05)' : 'scale(1)',
         }}
       />
       
       {/* Gradient overlay for legibility */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/50 via-slate-950/40 to-slate-950/60" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/40 via-slate-950/30 to-slate-950/50" />
 
       {/* Header */}
       <AlphaHeader
