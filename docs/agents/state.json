@@ -1,9 +1,9 @@
 {
-  "plan_slug": null,
+  "plan_slug": "F005-public-web-mvp",
   "current_role": "PLANNER",
-  "state": "in_progress",
-  "branch": null,
-  "msg": "Determine which feature/task should be worked on next",
+  "state": "handoff",
+  "branch": "feat/F005-public-web-mvp",
+  "msg": "[Planner] Feature kickoff ready\nBranch: feat/F005-public-web-mvp\nCurrent task: T01 — UI polish v0\nPath: docs/current/F005-public-web-mvp/design.md (authored)\nPlain‑language ACs/Test Plan included. Keep changes minimal; enforce Boundary Gate.",
   "autopilot": "off",
-  "last_updated": "2025-11-16T19:00:00.000Z"
+  "last_updated": "2025-11-17T00:00:00.000Z"
 }
