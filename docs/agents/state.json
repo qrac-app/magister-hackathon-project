@@ -1,9 +1,9 @@
 {
-  "plan_slug": "F003-top-10-auto-seeding",
+  "plan_slug": "F005-public-web-mvp",
   "current_role": "CODER",
   "state": "handoff",
-  "branch": "feat/F003-top-10-auto-seeding",
-  "msg": "[Planner] Feature kickoff ready\nBranch: feat/F003-top-10-auto-seeding\nCurrent task: T01 — Prepare game from name\nPath: docs/current/F003-top-10-auto-seeding/design.md (authored)\nPlain-language ACs/Test Plan included. Keep changes minimal; enforce Boundary Gate.",
+  "branch": "feat/F005-public-web-mvp--T02-game-discovery",
+  "msg": "[Planner] T02 game discovery ready\nBranch: feat/F005-public-web-mvp--T02-game-discovery\nPath: docs/current/F005-public-web-mvp/design.md\nScope: Convex detection + /api/ask + web wiring",
   "autopilot": "off",
-  "last_updated": "2025-11-17T04:10:00.000Z"
+  "last_updated": "2025-11-17T04:30:00.000Z"
 }

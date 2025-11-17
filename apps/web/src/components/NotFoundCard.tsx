@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { AlertCircle, Clock, Mail } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -15,6 +15,7 @@ type NotFoundCardProps = {
  * F005 - Handle unknown games with email notification.
  */
 export function NotFoundCard({ type, gameName, onSubmitEmail }: NotFoundCardProps) {
+  const emailInputId = useId()
   const [email, setEmail] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -81,13 +82,17 @@ export function NotFoundCard({ type, gameName, onSubmitEmail }: NotFoundCardProp
 
               {!submitted ? (
                 <form onSubmit={handleSubmit} className="mt-4">
-                  <label className="block text-sm font-medium text-slate-200 mb-2">
+                  <label
+                    className="block text-sm font-medium text-slate-200 mb-2"
+                    htmlFor={emailInputId}
+                  >
                     Get notified when {gameName || 'this game'} is ready
                   </label>
                   <div className="flex gap-2">
                     <div className="relative flex-1">
                       <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 z-10" />
                       <Input
+                        id={emailInputId}
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
@@ -122,4 +127,3 @@ export function NotFoundCard({ type, gameName, onSubmitEmail }: NotFoundCardProp
     </div>
   )
 }
-
