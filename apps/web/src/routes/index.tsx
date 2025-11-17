@@ -18,6 +18,7 @@ type AskApiCitation = {
   pageStart?: number
   pageEnd?: number
   sectionPath?: string
+  url?: string
 }
 
 type AskApiSuccess = {
@@ -131,8 +132,12 @@ function WebMVPShell() {
             pageStart: citation.pageStart,
             pageEnd: citation.pageEnd,
             snippet: citation.sectionPath ?? '',
+            url: citation.url,
           }),
         )
+        // Debug: verify citation URLs coming from backend
+        // eslint-disable-next-line no-console
+        console.info('[web] ask response citations', citations)
 
         setCurrentGame({
           id: game.id,
@@ -233,10 +238,16 @@ function WebMVPShell() {
       <Drawer isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} />
 
       {/* Main content */}
-      <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 pt-16">
+      <main
+        className={`relative z-10 flex flex-1 flex-col items-center px-4 pt-16 pb-8 ${
+          answer || notFound || isLoading || hasSubmitted
+            ? 'justify-start gap-6'
+            : 'justify-center'
+        }`}
+      >
         {/* Answer card (top-middle when present) */}
         {answer && !isLoading && (
-          <div className="mb-auto mt-8 w-full">
+          <div className="w-full max-h-[60vh] overflow-y-auto pr-1">
             <AnswerCard answer={answer.text} citations={answer.citations} />
           </div>
         )}
@@ -269,7 +280,7 @@ function WebMVPShell() {
         {/* Input container */}
         <div
           className={`w-full max-w-2xl transition-all duration-300 ${
-            hasSubmitted ? 'mb-6 mt-auto' : 'mb-auto mt-auto'
+            hasSubmitted ? 'mt-auto' : 'mb-auto mt-auto'
           }`}
         >
           <form onSubmit={handleSubmit} className="relative">

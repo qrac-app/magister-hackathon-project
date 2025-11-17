@@ -303,6 +303,7 @@ export const askGameQuestion = action({
       pageStart: entry.chunk.pageStart,
       pageEnd: entry.chunk.pageEnd,
       sectionPath: entry.chunk.sectionPath,
+      url: buildDocumentUrl(entry.document?.sourceUrl, entry.chunk.pageStart),
     }))
 
     const latency = Date.now() - startTime
@@ -525,4 +526,19 @@ function parseDetectionModelResponse(raw: string): DetectionModelResponse {
   } catch {
     return fallback
   }
+}
+
+function buildDocumentUrl(
+  sourceUrl?: string,
+  pageStart?: number,
+): string | undefined {
+  if (!sourceUrl) {
+    return undefined
+  }
+
+  if (pageStart && pageStart > 0) {
+    return `${sourceUrl}#page=${pageStart}`
+  }
+
+  return sourceUrl
 }
