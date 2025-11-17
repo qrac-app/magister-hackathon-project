@@ -3,10 +3,11 @@
  * Handles Firecrawl-discovered source candidates and admin approval workflow
  */
 
-import { query, mutation, action, internalMutation, internalQuery } from './_generated/server'
+import { query, mutation, action, internalMutation } from './_generated/server'
 import { v } from 'convex/values'
 import { api } from './_generated/api'
 import { assertAdmin } from './adminAuth'
+import { createReductoClient } from '@magister/reducto'
 
 /**
  * T04-S9: Get source candidates for an edition in waiting_admin state
@@ -132,6 +133,26 @@ export const runEditionIngest = action({
   },
   handler: async (ctx, args) => {
     try {
+      const document = await ctx.runQuery(api.rulebookParsing.getRulebookDocument, {
+        documentId: args.documentId,
+      })
+
+      const apiKey = process.env.REDUCTO_API_KEY
+      if (!apiKey) {
+        throw new Error('Missing REDUCTO_API_KEY environment variable')
+      }
+
+      // Start parse if not already started
+      let reductoJobId = document.document.reductoJobId
+      if (!reductoJobId) {
+        const parseStart = await ctx.runAction(api.rulebookParsing.startRulebookParse, {
+          documentId: args.documentId,
+        })
+        reductoJobId = parseStart.jobId
+      }
+
+      await waitForReductoCompletion(apiKey, reductoJobId)
+
       const ingestResult = await ctx.runAction(api.ingest.ingestRulebook, {
         documentId: args.documentId,
       })
@@ -256,3 +277,22 @@ export const markEditionIngestError = internalMutation({
     })
   },
 })
+
+async function waitForReductoCompletion(apiKey: string, jobId: string) {
+  const client = createReductoClient({ apiKey })
+  const maxAttempts = 8
+  const delayMs = 1500
+
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    const job = await client.getJob(jobId)
+    if (job.status === 'Completed') {
+      return job
+    }
+    if (job.status === 'Failed' || job.status === 'Error') {
+      throw new Error(`Reducto job ${jobId} failed: ${job.status}`)
+    }
+    await new Promise((resolve) => setTimeout(resolve, delayMs))
+  }
+
+  throw new Error(`Reducto job ${jobId} did not complete in time`)
+}
