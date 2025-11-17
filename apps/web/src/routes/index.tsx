@@ -59,7 +59,9 @@ function WebMVPShell() {
 
   // Update background when game changes
   useEffect(() => {
+    console.log('currentGame changed:', currentGame)
     if (currentGame?.coverImage) {
+      console.log('Setting background image:', currentGame.coverImage)
       setBackgroundImage(currentGame.coverImage)
     }
   }, [currentGame?.coverImage])
@@ -94,9 +96,11 @@ function WebMVPShell() {
 
       // Mock game detection: if question mentions a game, set context
       const detectedGame = detectGameFromQuestion(question, games)
+      console.log('Detected game:', detectedGame)
       const gameChanged = detectedGame && (!currentGame || detectedGame.id !== currentGame.id)
 
       if (detectedGame && gameChanged) {
+        console.log('Game changed, updating currentGame to:', detectedGame.title)
         // Update game context when game is detected or changes
         setCurrentGame({
           id: detectedGame.id,
@@ -143,16 +147,15 @@ function WebMVPShell() {
       }`}
     >
       {/* Background with crossfade */}
-      {backgroundImage && (
-        <div
-          className="bg-crossfade pointer-events-none absolute inset-0 opacity-30 blur-2xl"
-          style={{
-            backgroundImage: `url(${backgroundImage})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }}
-        />
-      )}
+      <div
+        className="bg-crossfade pointer-events-none absolute inset-0 opacity-30 blur-2xl transition-opacity duration-500"
+        style={{
+          backgroundImage: backgroundImage ? `url(${backgroundImage})` : 'none',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          opacity: backgroundImage ? 0.3 : 0,
+        }}
+      />
       
       {/* Gradient overlay for legibility */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/70 via-slate-950/50 to-slate-950/80" />
