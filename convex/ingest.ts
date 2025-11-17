@@ -1,60 +1,60 @@
-import type { Doc, Id } from './_generated/dataModel'
-import { action, internalMutation, internalQuery } from './_generated/server'
-import { internal } from './_generated/api'
-import { v } from 'convex/values'
+import type { Doc } from "./_generated/dataModel";
+import { action, internalMutation, internalQuery } from "./_generated/server";
+import { internal } from "./_generated/api";
+import { v } from "convex/values";
 
-import { createReductoClient } from '@magister/reducto'
-import { generateEmbeddings, truncateForEmbedding } from './embeddings'
+import { createReductoClient } from "@magister/reducto";
+import { generateEmbeddings, truncateForEmbedding } from "./embeddings";
 
-const INTERNAL_API = internal as Record<string, any>
+const INTERNAL_API = internal as Record<string, any>;
 
 type NormalizedChunk = {
-  text: string
-  embeddingText: string
-  pageStart?: number
-  pageEnd?: number
-  sectionPath?: string
-}
+  text: string;
+  embeddingText: string;
+  pageStart?: number;
+  pageEnd?: number;
+  sectionPath?: string;
+};
 
 export const ingestRulebook = action({
   args: {
-    documentId: v.id('documents'),
+    documentId: v.id("documents"),
   },
   handler: async (ctx, args) => {
     const { document, edition } = await ctx.runQuery(
       INTERNAL_API.ingest.getDocumentForIngest,
       {
         documentId: args.documentId,
-      },
-    )
+      }
+    );
 
-    const resultPayload = await loadReductoResult(ctx, document)
-    const normalizedChunks = normalizeReductoChunks(resultPayload)
+    const resultPayload = await loadReductoResult(ctx, document);
+    const normalizedChunks = normalizeReductoChunks(resultPayload);
     if (normalizedChunks.length === 0) {
-      throw new Error('Reducto parse payload did not include any chunks')
+      throw new Error("Reducto parse payload did not include any chunks");
     }
 
     const embeddings = await generateEmbeddings(
-      normalizedChunks.map((chunk) => chunk.embeddingText),
-    )
+      normalizedChunks.map((chunk) => chunk.embeddingText)
+    );
     if (embeddings.length !== normalizedChunks.length) {
-      throw new Error('Mismatched embeddings returned from Workers AI')
+      throw new Error("Mismatched embeddings returned from Workers AI");
     }
 
     await ctx.runMutation(INTERNAL_API.ingest.clearChunksForDocument, {
       documentId: document._id,
-    })
+    });
 
-    const now = Date.now()
-    const sourceType = document.type === 'rulebook' ? 'rules' : document.type
+    const now = Date.now();
+    const sourceType = document.type === "rulebook" ? "rules" : document.type;
 
-    let inserted = 0
+    let inserted = 0;
     for (let i = 0; i < normalizedChunks.length; i += 1) {
-      const chunk = normalizedChunks[i]
-      const embedding = embeddings[i]
+      const chunk = normalizedChunks[i];
+      const embedding = embeddings[i];
 
       if (!embedding || embedding.length === 0) {
-        continue
+        continue;
       }
 
       await ctx.runMutation(INTERNAL_API.ingest.insertChunk, {
@@ -72,45 +72,45 @@ export const ingestRulebook = action({
           isOfficial: document.isOfficial,
           createdAt: now,
         },
-      })
-      inserted += 1
+      });
+      inserted += 1;
     }
 
     if (inserted === 0) {
-      throw new Error('Reducto payload did not produce any insertable chunks')
+      throw new Error("Reducto payload did not produce any insertable chunks");
     }
 
     await ctx.runMutation(INTERNAL_API.ingest.markEditionReady, {
       editionId: edition._id,
       documentId: document._id,
       completedAt: now,
-    })
+    });
 
     return {
       documentId: document._id,
       editionId: edition._id,
       chunksInserted: inserted,
-    }
+    };
   },
-})
+});
 
 export const clearChunksForDocument = internalMutation({
   args: {
-    documentId: v.id('documents'),
+    documentId: v.id("documents"),
   },
   handler: async (ctx, args) => {
     const existing = await ctx.db
-      .query('chunks')
-      .filter((q) => q.eq(q.field('documentId'), args.documentId))
-      .collect()
-    await Promise.all(existing.map((chunk) => ctx.db.delete(chunk._id)))
+      .query("chunks")
+      .filter((q) => q.eq(q.field("documentId"), args.documentId))
+      .collect();
+    await Promise.all(existing.map((chunk) => ctx.db.delete(chunk._id)));
   },
-})
+});
 
 export const insertChunk = internalMutation({
   args: {
-    documentId: v.id('documents'),
-    editionId: v.id('gameEditions'),
+    documentId: v.id("documents"),
+    editionId: v.id("gameEditions"),
     chunk: v.object({
       text: v.string(),
       pageStart: v.optional(v.number()),
@@ -120,17 +120,17 @@ export const insertChunk = internalMutation({
     embedding: v.array(v.number()),
     metadata: v.object({
       sourceType: v.union(
-        v.literal('rules'),
-        v.literal('faq'),
-        v.literal('errata'),
-        v.literal('forum'),
+        v.literal("rules"),
+        v.literal("faq"),
+        v.literal("errata"),
+        v.literal("forum")
       ),
       isOfficial: v.boolean(),
       createdAt: v.number(),
     }),
   },
   handler: async (ctx, args) => {
-    await ctx.db.insert('chunks', {
+    await ctx.db.insert("chunks", {
       gameEditionId: args.editionId,
       documentId: args.documentId,
       sourceType: args.metadata.sourceType,
@@ -141,156 +141,156 @@ export const insertChunk = internalMutation({
       sectionPath: args.chunk.sectionPath,
       embedding: args.embedding,
       createdAt: args.metadata.createdAt,
-    })
+    });
   },
-})
+});
 
 export const markEditionReady = internalMutation({
   args: {
-    editionId: v.id('gameEditions'),
-    documentId: v.id('documents'),
+    editionId: v.id("gameEditions"),
+    documentId: v.id("documents"),
     completedAt: v.number(),
   },
   handler: async (ctx, args) => {
-    const edition = await ctx.db.get(args.editionId)
+    const edition = await ctx.db.get(args.editionId);
     if (!edition) {
-      return
+      return;
     }
 
-    const title = await ctx.db.get(edition.gameTitleId)
+    const title = await ctx.db.get(edition.gameTitleId);
 
     await ctx.db.patch(args.editionId, {
       isRulesReady: true,
       updatedAt: args.completedAt,
-    })
+    });
     await ctx.db.patch(args.documentId, {
       reductoCompletedAt: args.completedAt,
       reductoUpdatedAt: args.completedAt,
-    })
+    });
 
     if (title && !title.isActive) {
       await ctx.db.patch(title._id, {
         isActive: true,
         updatedAt: args.completedAt,
-      })
+      });
     }
   },
-})
+});
 
 export const attachStoredResult = internalMutation({
   args: {
-    documentId: v.id('documents'),
-    storageId: v.id('_storage'),
+    documentId: v.id("documents"),
+    storageId: v.id("_storage"),
     resultUrl: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const document = await ctx.db.get(args.documentId)
+    const document = await ctx.db.get(args.documentId);
     if (!document) {
-      throw new Error('Document not found while attaching Reducto payload')
+      throw new Error("Document not found while attaching Reducto payload");
     }
     if (document.reductoResultStorageId) {
-      await ctx.storage.delete(document.reductoResultStorageId)
+      await ctx.storage.delete(document.reductoResultStorageId);
     }
     await ctx.db.patch(args.documentId, {
       reductoResultStorageId: args.storageId,
       reductoResultUrl: args.resultUrl ?? document.reductoResultUrl,
       reductoUpdatedAt: Date.now(),
-    })
+    });
   },
-})
+});
 
 export const getDocumentForIngest = internalQuery({
   args: {
-    documentId: v.id('documents'),
+    documentId: v.id("documents"),
   },
   handler: async (ctx, args) => {
-    const document = await ctx.db.get(args.documentId)
+    const document = await ctx.db.get(args.documentId);
     if (!document) {
-      throw new Error('Document not found for ingest')
+      throw new Error("Document not found for ingest");
     }
-    const edition = await ctx.db.get(document.gameEditionId)
+    const edition = await ctx.db.get(document.gameEditionId);
     if (!edition) {
-      throw new Error('Edition not found for ingest')
+      throw new Error("Edition not found for ingest");
     }
-    return { document, edition }
+    return { document, edition };
   },
-})
+});
 
-async function loadReductoResult(ctx: any, document: Doc<'documents'>) {
+async function loadReductoResult(ctx: any, document: Doc<"documents">) {
   if (document.reductoResultStorageId) {
-    const blob = await ctx.storage.get(document.reductoResultStorageId)
+    const blob = await ctx.storage.get(document.reductoResultStorageId);
     if (blob) {
-      const text = await blob.text()
-      const parsed = JSON.parse(text)
+      const text = await blob.text();
+      const parsed = JSON.parse(text);
       if (hasChunkData(parsed)) {
-        return parsed
+        return parsed;
       }
     }
   }
 
-  const directPayload = await fetchAndPersistReductoResult(ctx, document)
+  const directPayload = await fetchAndPersistReductoResult(ctx, document);
   if (!directPayload || !hasChunkData(directPayload)) {
-    throw new Error('Unable to retrieve Reducto result for document')
+    throw new Error("Unable to retrieve Reducto result for document");
   }
-  return directPayload
+  return directPayload;
 }
 
 async function fetchAndPersistReductoResult(
   ctx: any,
-  document: Doc<'documents'>,
+  document: Doc<"documents">
 ) {
-  const apiKey = process.env.REDUCTO_API_KEY
+  const apiKey = process.env.REDUCTO_API_KEY;
   if (!apiKey) {
-    throw new Error('Missing REDUCTO_API_KEY environment variable')
+    throw new Error("Missing REDUCTO_API_KEY environment variable");
   }
-  const client = createReductoClient({ apiKey })
+  const client = createReductoClient({ apiKey });
 
   if (!document.reductoJobId) {
-    throw new Error('Document does not reference a Reducto job id')
+    throw new Error("Document does not reference a Reducto job id");
   }
 
-  const job = await client.getJob(document.reductoJobId)
+  const job = await client.getJob(document.reductoJobId);
 
-  if (job.status !== 'Completed') {
-    throw new Error(`Reducto job ${job.job_id ?? document.reductoJobId} status ${job.status}`)
+  if (job.status !== "Completed") {
+    throw new Error(
+      `Reducto job ${job.job_id ?? document.reductoJobId} status ${job.status}`
+    );
   }
 
-  const resultUrl =
-    resolveResultUrl(job) ??
-    document.reductoResultUrl
+  const resultUrl = resolveResultUrl(job) ?? document.reductoResultUrl;
 
-  let parsedData: any
+  let parsedData: any;
   if (resultUrl) {
-    parsedData = await fetchJsonFromUrl(resultUrl)
+    parsedData = await fetchJsonFromUrl(resultUrl);
   } else {
-    const inlineCandidate = resolveInlineResult(job)
-    parsedData = inlineCandidate
+    const inlineCandidate = resolveInlineResult(job);
+    parsedData = inlineCandidate;
   }
 
   if (!parsedData) {
-    throw new Error('Could not download Reducto result payload')
+    throw new Error("Could not download Reducto result payload");
   }
 
   const blob = new Blob([JSON.stringify(parsedData)], {
-    type: 'application/json',
-  })
-  const storageId = await ctx.storage.store(blob)
+    type: "application/json",
+  });
+  const storageId = await ctx.storage.store(blob);
   await ctx.runMutation(INTERNAL_API.ingest.attachStoredResult, {
     documentId: document._id,
     storageId,
     resultUrl,
-  })
-  return parsedData
+  });
+  return parsedData;
 }
 
 async function fetchJsonFromUrl(url: string) {
-  const response = await fetch(url)
+  const response = await fetch(url);
   if (!response.ok) {
     throw new Error(
-      `Failed to download Reducto result: ${response.status} ${await response.text()}`,
-    )
+      `Failed to download Reducto result: ${response.status} ${await response.text()}`
+    );
   }
-  return await response.json()
+  return await response.json();
 }
 
 function resolveResultUrl(job: any): string | undefined {
@@ -299,63 +299,63 @@ function resolveResultUrl(job: any): string | undefined {
     job?.result?.result?.url,
     job?.result?.result_url,
     job?.result_url,
-  ]
+  ];
   return candidates.find(
-    (candidate) => typeof candidate === 'string' && candidate.length > 0,
-  )
+    (candidate) => typeof candidate === "string" && candidate.length > 0
+  );
 }
 
 function resolveInlineResult(job: any): any {
   if (hasChunkData(job?.result?.result)) {
-    return job.result.result
+    return job.result.result;
   }
   if (hasChunkData(job?.result)) {
-    return job.result
+    return job.result;
   }
   if (hasChunkData(job?.result?.data)) {
-    return job.result.data
+    return job.result.data;
   }
-  return undefined
+  return undefined;
 }
 
 function extractChunkCandidates(payload: any): any[] {
   if (!payload) {
-    return []
+    return [];
   }
   if (Array.isArray(payload.chunks)) {
-    return payload.chunks
+    return payload.chunks;
   }
   if (Array.isArray(payload.result?.chunks)) {
-    return payload.result.chunks
+    return payload.result.chunks;
   }
   if (Array.isArray(payload.data?.chunks)) {
-    return payload.data.chunks
+    return payload.data.chunks;
   }
   if (Array.isArray(payload.result?.data?.chunks)) {
-    return payload.result.data.chunks
+    return payload.result.data.chunks;
   }
-  return []
+  return [];
 }
 
 function hasChunkData(payload: any): boolean {
-  return extractChunkCandidates(payload).length > 0
+  return extractChunkCandidates(payload).length > 0;
 }
 
 function normalizeReductoChunks(payload: any): NormalizedChunk[] {
-  const chunkCandidates = extractChunkCandidates(payload)
+  const chunkCandidates = extractChunkCandidates(payload);
   if (chunkCandidates.length === 0) {
-    return []
+    return [];
   }
 
   const candidates: Array<NormalizedChunk | null> = chunkCandidates.map(
     (chunk: any) => {
-      const text = extractChunkText(chunk)
+      const text = extractChunkText(chunk);
       if (!text) {
-        return null
+        return null;
       }
 
-      const pageBounds = extractPageBounds(chunk)
-      const sectionPath = extractSectionPath(chunk)
+      const pageBounds = extractPageBounds(chunk);
+      const sectionPath = extractSectionPath(chunk);
 
       return {
         text,
@@ -363,82 +363,80 @@ function normalizeReductoChunks(payload: any): NormalizedChunk[] {
         pageStart: pageBounds?.start,
         pageEnd: pageBounds?.end,
         sectionPath,
-      }
-    },
-  )
+      };
+    }
+  );
 
-  return candidates.filter(
-    (chunk): chunk is NormalizedChunk => chunk !== null,
-  )
+  return candidates.filter((chunk): chunk is NormalizedChunk => chunk !== null);
 }
 
 function extractChunkText(chunk: any): string | null {
   if (!chunk) {
-    return null
+    return null;
   }
-  if (typeof chunk.embed === 'string' && chunk.embed.trim().length > 0) {
-    return chunk.embed.trim()
+  if (typeof chunk.embed === "string" && chunk.embed.trim().length > 0) {
+    return chunk.embed.trim();
   }
-  if (typeof chunk.content === 'string' && chunk.content.trim().length > 0) {
-    return chunk.content.trim()
+  if (typeof chunk.content === "string" && chunk.content.trim().length > 0) {
+    return chunk.content.trim();
   }
   if (Array.isArray(chunk.blocks)) {
     const text = chunk.blocks
       .map((block: any) =>
-        typeof block?.content === 'string' ? block.content.trim() : '',
+        typeof block?.content === "string" ? block.content.trim() : ""
       )
       .filter(Boolean)
-      .join('\n')
-    return text.trim() || null
+      .join("\n");
+    return text.trim() || null;
   }
-  return null
+  return null;
 }
 
-function extractPageBounds(chunk: any):
-  | { start?: number; end?: number }
-  | undefined {
+function extractPageBounds(
+  chunk: any
+): { start?: number; end?: number } | undefined {
   if (!Array.isArray(chunk?.blocks)) {
-    return undefined
+    return undefined;
   }
-  let minPage: number | undefined
-  let maxPage: number | undefined
+  let minPage: number | undefined;
+  let maxPage: number | undefined;
   for (const block of chunk.blocks) {
     const page =
-      typeof block?.bbox?.page === 'number'
+      typeof block?.bbox?.page === "number"
         ? block.bbox.page
-        : typeof block?.bbox?.original_page === 'number'
+        : typeof block?.bbox?.original_page === "number"
           ? block.bbox.original_page
-          : undefined
+          : undefined;
     if (page !== undefined) {
       if (minPage === undefined || page < minPage) {
-        minPage = page
+        minPage = page;
       }
       if (maxPage === undefined || page > maxPage) {
-        maxPage = page
+        maxPage = page;
       }
     }
   }
   if (minPage === undefined && maxPage === undefined) {
-    return undefined
+    return undefined;
   }
-  return { start: minPage, end: maxPage }
+  return { start: minPage, end: maxPage };
 }
 
 function extractSectionPath(chunk: any): string | undefined {
   if (!Array.isArray(chunk?.blocks)) {
-    return undefined
+    return undefined;
   }
   const headerBlock = chunk.blocks.find((block: any) =>
-    typeof block?.type === 'string'
-      ? block.type.toLowerCase().includes('header')
-      : false,
-  )
+    typeof block?.type === "string"
+      ? block.type.toLowerCase().includes("header")
+      : false
+  );
   if (
     headerBlock &&
-    typeof headerBlock.content === 'string' &&
+    typeof headerBlock.content === "string" &&
     headerBlock.content.trim().length > 0
   ) {
-    return headerBlock.content.trim()
+    return headerBlock.content.trim();
   }
-  return undefined
+  return undefined;
 }
