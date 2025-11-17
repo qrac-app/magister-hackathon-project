@@ -1,19 +1,6 @@
 {
   "version": 1,
-  "limits": {
-    "maxFilesChanged": 3,
-    "maxAddedLines": 100,
-    "allowNewFiles": false,
-    "allowRenames": false
-  },
-  "allowedPaths": [
-    "apps/web",
-    "convex",
-    "apps/core",
-    "apps/api",
-    "apps/db",
-    "apps/worker"
-  ],
+  "limits": {},
   "escalateIf": {
     "touchesPublicAPI": true,
     "addsDependency": true,

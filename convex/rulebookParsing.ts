@@ -1,9 +1,18 @@
 import type { Id } from './_generated/dataModel'
-import { action, internalMutation, internalQuery } from './_generated/server'
+import {
+  action,
+  httpAction,
+  internalMutation,
+  internalQuery,
+} from './_generated/server'
 import { api, internal } from './_generated/api'
 import { v } from 'convex/values'
 
-import { createReductoClient } from '@magister/reducto'
+import {
+  createReductoClient,
+  normalizeWebhookPayload,
+  verifySvixWebhook,
+} from '@magister/reducto'
 
 export const startRulebookParse = action({
   args: {
@@ -126,6 +135,89 @@ export const recordReductoResult = action({
       })
     }
   },
+})
+
+const extractDocumentId = (
+  metadata: unknown,
+): Id<'documents'> | undefined => {
+  if (
+    typeof metadata === 'object' &&
+    metadata &&
+    typeof (metadata as Record<string, unknown>).documentId === 'string'
+  ) {
+    return (metadata as { documentId: string }).documentId as Id<'documents'>
+  }
+  return undefined
+}
+
+async function fetchResultPayload(url: string) {
+  const response = await fetch(url)
+  if (!response.ok) {
+    throw new Error(`Failed to fetch Reducto result (status ${response.status})`)
+  }
+  return response.json()
+}
+
+export const reductoWebhook = httpAction(async (ctx, request) => {
+  if (request.method !== 'POST') {
+    return new Response('Method Not Allowed', { status: 405 })
+  }
+
+  const secret = process.env.REDUCTO_WEBHOOK_SECRET
+  if (!secret) {
+    console.error('Missing REDUCTO_WEBHOOK_SECRET environment variable')
+    return new Response('Webhook secret not configured', { status: 500 })
+  }
+
+  const rawBody = await request.text()
+
+  let normalizedPayload
+  try {
+    const payload = verifySvixWebhook(
+      secret,
+      {
+        'svix-id': request.headers.get('svix-id') ?? undefined,
+        'svix-timestamp': request.headers.get('svix-timestamp') ?? undefined,
+        'svix-signature': request.headers.get('svix-signature') ?? undefined,
+      },
+      rawBody,
+    )
+    normalizedPayload = normalizeWebhookPayload(payload)
+  } catch (error) {
+    console.error('Reducto webhook verification failed', error)
+    return new Response('Invalid signature', { status: 401 })
+  }
+
+  let resultData = normalizedPayload.inlineResult
+  if (!resultData && normalizedPayload.resultUrl) {
+    try {
+      resultData = await fetchResultPayload(normalizedPayload.resultUrl)
+    } catch (error) {
+      console.error('Failed to download Reducto result payload', error)
+      return new Response('Failed to fetch result', { status: 502 })
+    }
+  }
+
+  try {
+    await ctx.runAction(api.rulebookParsing.recordReductoResult, {
+      documentId: extractDocumentId(normalizedPayload.metadata),
+      jobId: normalizedPayload.jobId,
+      status: normalizedPayload.status,
+      pdfUrl: normalizedPayload.pdfUrl,
+      resultUrl: normalizedPayload.resultUrl,
+      resultData: resultData as unknown,
+      error: normalizedPayload.errorMessage,
+      startedAt: normalizedPayload.startedAt,
+      completedAt: normalizedPayload.completedAt,
+      receivedAt: Date.now(),
+      metadata: normalizedPayload.metadata,
+    })
+  } catch (error) {
+    console.error('Failed to record Reducto result in Convex', error)
+    return new Response('Persist error', { status: 500 })
+  }
+
+  return new Response('ok', { status: 200 })
 })
 
 export const getRulebookDocument = internalQuery({

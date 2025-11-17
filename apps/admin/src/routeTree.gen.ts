@@ -14,7 +14,6 @@ import { Route as ProtectedRouteImport } from './routes/_protected'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiSplatRouteImport } from './routes/api.$'
 import { Route as ProtectedQueueRouteImport } from './routes/_protected/queue'
-import { Route as ApiWebhooksReductoRouteImport } from './routes/api/webhooks/reducto'
 import { Route as ApiRpcSplatRouteImport } from './routes/api.rpc.$'
 import { Route as ProtectedGamesGameIdRouteImport } from './routes/_protected/games.$gameId'
 
@@ -42,11 +41,6 @@ const ProtectedQueueRoute = ProtectedQueueRouteImport.update({
   path: '/queue',
   getParentRoute: () => ProtectedRoute,
 } as any)
-const ApiWebhooksReductoRoute = ApiWebhooksReductoRouteImport.update({
-  id: '/api/webhooks/reducto',
-  path: '/api/webhooks/reducto',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiRpcSplatRoute = ApiRpcSplatRouteImport.update({
   id: '/api/rpc/$',
   path: '/api/rpc/$',
@@ -65,7 +59,6 @@ export interface FileRoutesByFullPath {
   '/api/$': typeof ApiSplatRoute
   '/games/$gameId': typeof ProtectedGamesGameIdRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
-  '/api/webhooks/reducto': typeof ApiWebhooksReductoRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -74,7 +67,6 @@ export interface FileRoutesByTo {
   '/api/$': typeof ApiSplatRoute
   '/games/$gameId': typeof ProtectedGamesGameIdRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
-  '/api/webhooks/reducto': typeof ApiWebhooksReductoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -85,7 +77,6 @@ export interface FileRoutesById {
   '/api/$': typeof ApiSplatRoute
   '/_protected/games/$gameId': typeof ProtectedGamesGameIdRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
-  '/api/webhooks/reducto': typeof ApiWebhooksReductoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -96,16 +87,8 @@ export interface FileRouteTypes {
     | '/api/$'
     | '/games/$gameId'
     | '/api/rpc/$'
-    | '/api/webhooks/reducto'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/login'
-    | '/queue'
-    | '/api/$'
-    | '/games/$gameId'
-    | '/api/rpc/$'
-    | '/api/webhooks/reducto'
+  to: '/' | '/login' | '/queue' | '/api/$' | '/games/$gameId' | '/api/rpc/$'
   id:
     | '__root__'
     | '/'
@@ -115,7 +98,6 @@ export interface FileRouteTypes {
     | '/api/$'
     | '/_protected/games/$gameId'
     | '/api/rpc/$'
-    | '/api/webhooks/reducto'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -124,7 +106,6 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   ApiSplatRoute: typeof ApiSplatRoute
   ApiRpcSplatRoute: typeof ApiRpcSplatRoute
-  ApiWebhooksReductoRoute: typeof ApiWebhooksReductoRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -164,13 +145,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedQueueRouteImport
       parentRoute: typeof ProtectedRoute
     }
-    '/api/webhooks/reducto': {
-      id: '/api/webhooks/reducto'
-      path: '/api/webhooks/reducto'
-      fullPath: '/api/webhooks/reducto'
-      preLoaderRoute: typeof ApiWebhooksReductoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/rpc/$': {
       id: '/api/rpc/$'
       path: '/api/rpc/$'
@@ -208,7 +182,6 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   ApiSplatRoute: ApiSplatRoute,
   ApiRpcSplatRoute: ApiRpcSplatRoute,
-  ApiWebhooksReductoRoute: ApiWebhooksReductoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
