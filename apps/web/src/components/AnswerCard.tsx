@@ -3,9 +3,9 @@ import { ExternalLink } from 'lucide-react'
 type Citation = {
   id: string
   documentTitle: string
-  pageStart: number
+  pageStart?: number
   pageEnd?: number
-  snippet: string
+  snippet?: string
   url?: string
 }
 
@@ -50,13 +50,16 @@ export function AnswerCard({
                   <p className="font-medium text-slate-200">
                     {citation.documentTitle}
                   </p>
-                  <p className="mt-1 text-xs text-slate-400">
-                    Page{' '}
-                    {citation.pageStart}
-                    {citation.pageEnd && citation.pageEnd !== citation.pageStart
-                      ? `–${citation.pageEnd}`
-                      : ''}
-                  </p>
+                  {citation.pageStart !== undefined && (
+                    <p className="mt-1 text-xs text-slate-400">
+                      Page{' '}
+                      {citation.pageStart}
+                      {citation.pageEnd &&
+                      citation.pageEnd !== citation.pageStart
+                        ? `–${citation.pageEnd}`
+                        : ''}
+                    </p>
+                  )}
                   {citation.snippet && (
                     <p className="mt-2 text-sm italic text-slate-500">
                       "{citation.snippet}"
@@ -82,4 +85,3 @@ export function AnswerCard({
     </div>
   )
 }
-

@@ -1,6 +1,11 @@
 import { callOpenAI } from '@magister/openai-client'
 import type { Doc, Id } from './_generated/dataModel'
-import { action, internalMutation, internalQuery } from './_generated/server'
+import {
+  action,
+  internalMutation,
+  internalQuery,
+  query,
+} from './_generated/server'
 import { internal } from './_generated/api'
 import { v } from 'convex/values'
 
@@ -32,6 +37,152 @@ type AskResult = {
     sectionPath?: string
   }>
 }
+
+export type DetectGameResult =
+  | {
+      status: 'ok'
+      gameTitleId: Id<'gameTitles'>
+      gameTitle: string
+      coverImage?: string
+    }
+  | {
+      status: 'not_in_db'
+      gameName: string
+    }
+  | {
+      status: 'unidentifiable'
+    }
+
+type DetectionClassification =
+  | 'clear_match'
+  | 'no_match'
+  | 'not_board_game'
+
+type DetectionModelResponse = {
+  classification: DetectionClassification
+  gameId: string | null
+  normalizedTitle: string | null
+}
+
+export const detectGameForQuestion = action({
+  args: {
+    questionText: v.string(),
+  },
+  handler: async (ctx, args): Promise<DetectGameResult> => {
+    const question = args.questionText.trim()
+    if (!question) {
+      return { status: 'unidentifiable' }
+    }
+
+    const gameTitles: Doc<'gameTitles'>[] = await ctx.runQuery(
+      internal.ask.listTitlesForDetection,
+      {},
+    )
+    if (gameTitles.length === 0) {
+      return { status: 'unidentifiable' }
+    }
+
+    const modelPrompt = [
+      'You are helping identify which board game a user is asking about.',
+      'You will receive the user question and a list of known games.',
+      '',
+      'Return exactly one JSON object with this shape:',
+      '{',
+      '  "classification": "clear_match" | "no_match" | "not_board_game",',
+      '  "gameId": string | null,',
+      '  "normalizedTitle": string | null',
+      '}',
+      '',
+      'Rules:',
+      '- "clear_match": Question is clearly about exactly one known game.',
+      '  - "gameId" must be exactly one of the IDs from the list.',
+      '- "no_match": Question is about a board game, but none of the known titles fit.',
+      '  - "gameId" must be null.',
+      '  - "normalizedTitle" is your best-guess title, even if not in the list.',
+      '- "not_board_game": Question is not about a board game, or cannot be identified.',
+      '  - Both "gameId" and "normalizedTitle" must be null.',
+      '',
+      'If uncertain, choose "not_board_game" with both fields null.',
+      '',
+      'Known games:',
+      ...gameTitles.map(
+        (game: Doc<'gameTitles'>, index: number) =>
+          `${index + 1}. ${game.name} (id: ${game._id})`,
+      ),
+      '',
+      `Question: "${question}"`,
+    ].join('\n')
+
+    let modelResponse: DetectionModelResponse | null = null
+    try {
+      const openAIResponse = await callOpenAI({
+        system:
+          'You identify which board game a user is asking about, using a provided list of titles.',
+        prompt: modelPrompt,
+        temperature: 0,
+        maxOutputTokens: 256,
+      })
+
+      if (openAIResponse.type === 'text') {
+        modelResponse = parseDetectionModelResponse(openAIResponse.text)
+      }
+    } catch (error) {
+      console.error('detectGameForQuestion: OpenAI call failed', error)
+    }
+
+    if (!modelResponse) {
+      return { status: 'unidentifiable' }
+    }
+
+    if (modelResponse.classification === 'not_board_game') {
+      return { status: 'unidentifiable' }
+    }
+
+    if (modelResponse.classification === 'no_match') {
+      if (modelResponse.normalizedTitle?.trim()) {
+        return {
+          status: 'not_in_db',
+          gameName: modelResponse.normalizedTitle.trim(),
+        }
+      }
+      return { status: 'unidentifiable' }
+    }
+
+    if (!modelResponse.gameId) {
+      return { status: 'unidentifiable' }
+    }
+
+    const matchedTitle = gameTitles.find(
+      (title: Doc<'gameTitles'>) =>
+        title._id === (modelResponse.gameId as Id<'gameTitles'>),
+    )
+
+    if (!matchedTitle) {
+      return { status: 'unidentifiable' }
+    }
+
+    if (!matchedTitle.isActive) {
+      return {
+        status: 'not_in_db',
+        gameName: matchedTitle.name,
+      }
+    }
+
+    return {
+      status: 'ok',
+      gameTitleId: matchedTitle._id,
+      gameTitle: matchedTitle.name,
+      coverImage: matchedTitle.imageUrl ?? undefined,
+    }
+  },
+})
+
+export const listTitlesForDetection = internalQuery({
+  args: {},
+  handler: async (ctx) => {
+    return ctx.db.query('gameTitles').collect()
+  },
+})
 
 export const askGameQuestion = action({
   args: {
@@ -213,6 +364,31 @@ export const getChunksWithDocuments = internalQuery({
   },
 })
 
+export const getReadyEditionForTitle = query({
+  args: {
+    gameTitleId: v.id('gameTitles'),
+  },
+  handler: async (ctx, args) => {
+    const editions = await ctx.db
+      .query('gameEditions')
+      .filter((q) => q.eq(q.field('gameTitleId'), args.gameTitleId))
+      .collect()
+
+    const ready = editions.filter((edition) => edition.isRulesReady)
+    const current = ready.find((edition) => edition.isCurrent)
+    const selected = current ?? ready[0]
+
+    if (!selected) {
+      return null
+    }
+
+    return {
+      editionId: selected._id,
+      editionLabel: selected.name,
+    }
+  },
+})
+
 export const recordMessage = internalMutation({
   args: {
     editionId: v.id('gameEditions'),
@@ -313,4 +489,40 @@ function extractJsonSnippet(text: string): string {
     throw new Error('No JSON payload detected')
   }
   return text.slice(start, end + 1)
+}
+
+function parseDetectionModelResponse(raw: string): DetectionModelResponse {
+  const trimmed = raw.trim()
+  const fallback: DetectionModelResponse = {
+    classification: 'no_match',
+    gameId: null,
+    normalizedTitle: null,
+  }
+
+  try {
+    const snippet = extractJsonSnippet(trimmed)
+    const parsed = JSON.parse(snippet) as Partial<DetectionModelResponse>
+
+    const classification: DetectionClassification = parsed
+      .classification === 'clear_match' ||
+      parsed.classification === 'no_match' ||
+      parsed.classification === 'not_board_game'
+      ? parsed.classification
+      : 'no_match'
+
+    return {
+      classification,
+      gameId:
+        parsed.gameId === null || typeof parsed.gameId === 'string'
+          ? parsed.gameId
+          : null,
+      normalizedTitle:
+        parsed.normalizedTitle === null ||
+        typeof parsed.normalizedTitle === 'string'
+          ? parsed.normalizedTitle
+          : null,
+    }
+  } catch {
+    return fallback
+  }
 }
