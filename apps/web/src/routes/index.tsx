@@ -11,7 +11,39 @@ import { NotFoundCard } from "@/components/NotFoundCard";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/")({ component: WebMVPShell });
+export const Route = createFileRoute("/")({
+  head: () => ({
+    title: "Magister — AI board games rules assistant",
+    meta: [
+      {
+        name: "description",
+        content:
+          "Ask about board game rules and get fast, reliable answers with citations and edition context.",
+      },
+      {
+        property: "og:title",
+        content: "Magister — AI board games rules assistant",
+      },
+      {
+        property: "og:description",
+        content:
+          "Ask any board game rules question and see sourced answers with page-level citations.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      {
+        name: "twitter:title",
+        content: "Magister — AI board games rules assistant",
+      },
+      {
+        name: "twitter:description",
+        content:
+          "Board game rulings, instantly, with citations and edition context.",
+      },
+    ],
+  }),
+  component: WebMVPShell,
+});
 
 type AskApiCitation = {
   documentTitle: string;
