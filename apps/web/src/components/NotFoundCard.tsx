@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { AlertCircle, Clock, Mail } from 'lucide-react'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
 
 type NotFoundCardProps = {
   type: 'unidentifiable' | 'not-in-db'
@@ -84,24 +86,24 @@ export function NotFoundCard({ type, gameName, onSubmitEmail }: NotFoundCardProp
                   </label>
                   <div className="flex gap-2">
                     <div className="relative flex-1">
-                      <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                      <input
+                      <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 z-10" />
+                      <Input
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="your@email.com"
                         required
                         disabled={isSubmitting}
-                        className="w-full rounded-lg border border-white/20 bg-slate-800/60 py-2 pl-10 pr-4 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 disabled:opacity-50"
+                        className="w-full rounded-lg border-white/20 bg-slate-800/60 py-2 pl-10 pr-4 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:ring-cyan-400/50 disabled:opacity-50"
                       />
                     </div>
-                    <button
+                    <Button
                       type="submit"
                       disabled={!email.trim() || isSubmitting}
-                      className="rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400 focus:bg-cyan-400 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
+                      className="rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-400 focus:bg-cyan-400 disabled:bg-slate-700 disabled:text-slate-400"
                     >
                       {isSubmitting ? 'Saving...' : 'Notify me'}
-                    </button>
+                    </Button>
                   </div>
                   {error && (
                     <p className="mt-2 text-sm text-rose-400">{error}</p>

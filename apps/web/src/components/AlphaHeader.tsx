@@ -1,4 +1,5 @@
 import { Menu } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
 type AlphaHeaderProps = {
   onMenuClick: () => void
@@ -22,15 +23,17 @@ export default function AlphaHeader({
     >
       <div className="relative flex items-center justify-center px-4 py-4">
         {/* Hamburger button (absolute left) */}
-        <button
+        <Button
           type="button"
           onClick={onMenuClick}
-          className="absolute left-4 rounded-lg p-2 text-white/90 backdrop-blur-sm bg-slate-900/30 transition hover:bg-slate-800/60 hover:text-white focus:bg-slate-800/60 focus:text-white shadow-lg"
+          variant="ghost"
+          size="icon"
+          className="absolute left-4 text-white/90 backdrop-blur-sm bg-slate-900/30 hover:bg-slate-800/60 hover:text-white shadow-lg"
           aria-label="Open menu"
           style={{ textShadow: '0 2px 8px rgba(0,0,0,0.5)' }}
         >
           <Menu className="h-6 w-6" />
-        </button>
+        </Button>
 
         {/* Game context (centered, prominent) */}
         {gameName ? (

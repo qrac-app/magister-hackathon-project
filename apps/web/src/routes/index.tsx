@@ -10,6 +10,8 @@ import AlphaHeader from '@/components/AlphaHeader'
 import { Drawer } from '@/components/Drawer'
 import { AnswerCard } from '@/components/AnswerCard'
 import { NotFoundCard } from '@/components/NotFoundCard'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
 
 export const Route = createFileRoute('/')({ component: WebMVPShell })
 
@@ -256,22 +258,22 @@ function WebMVPShell() {
           }`}
         >
           <form onSubmit={handleSubmit} className="relative">
-            <input
+            <Input
               ref={inputRef}
               type="text"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               placeholder="Ask about any board game..."
               disabled={isLoading}
-              className="w-full rounded-2xl border border-white/20 bg-slate-900/80 px-6 py-4 text-lg text-white placeholder:text-slate-500 backdrop-blur-sm transition focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-2xl border-white/20 bg-slate-900/80 px-6 py-4 text-lg text-white placeholder:text-slate-500 backdrop-blur-sm focus:border-cyan-400 focus:ring-cyan-400/50 disabled:opacity-60"
             />
-            <button
+            <Button
               type="submit"
               disabled={!inputValue.trim() || isLoading}
-              className="absolute bottom-3 right-3 rounded-xl bg-cyan-500 px-6 py-2 font-semibold text-slate-950 transition hover:bg-cyan-400 focus:bg-cyan-400 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
+              className="absolute bottom-3 right-3 rounded-xl bg-cyan-500 px-6 py-2 font-semibold text-slate-950 hover:bg-cyan-400 focus:bg-cyan-400 disabled:bg-slate-700 disabled:text-slate-400"
             >
               {isLoading ? 'Sending...' : 'Ask'}
-            </button>
+            </Button>
           </form>
 
           {/* Loading state */}
