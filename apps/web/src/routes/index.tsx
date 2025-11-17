@@ -146,21 +146,21 @@ function WebMVPShell() {
         !isDrawerOpen ? 'no-scroll' : ''
       }`}
     >
-      {/* Background with crossfade */}
+      {/* Background with crossfade - TESTING: Very visible */}
       <div
         className="pointer-events-none absolute inset-0 transition-all duration-700"
         style={{
           backgroundImage: backgroundImage ? `url(${backgroundImage})` : 'none',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
-          filter: backgroundImage ? 'blur(40px)' : 'none',
-          opacity: backgroundImage ? 0.4 : 0,
+          filter: backgroundImage ? 'blur(20px)' : 'none',
+          opacity: backgroundImage ? 0.8 : 0,
           transform: backgroundImage ? 'scale(1.1)' : 'scale(1)',
         }}
       />
       
-      {/* Gradient overlay for legibility */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/60 via-slate-950/40 to-slate-950/70" />
+      {/* Gradient overlay for legibility - TESTING: Lighter */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/30 via-slate-950/20 to-slate-950/40" />
 
       {/* Header */}
       <AlphaHeader
