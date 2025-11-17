@@ -8,7 +8,8 @@ Date: 2025-11-17 • Coder: Codex
 - Step 2: Implement `callOpenAI` inside `packages/openai-client/src/index.ts`, wiring up the AI SDK provider, runtime/env configuration, streaming and non-streaming paths, and a small retry/error helper.
 - Step 3: Update the coding notes + design status, then run `bun x tsc --noEmit -p packages/openai-client/tsconfig.json` to ensure the package type-checks in isolation.
 - Step 4: Remove the unused Cloudflare AI gateway knob, add injectable test hooks, and write Bun unit tests that cover prompt vs. message inputs, streaming behavior, retryable failures, and base URL selection.
-- Step 5: Run the new tests plus the package typecheck and capture the results here for Reviewer handoff.
+- Step 5: Share the Workers AI embedding helper, add a `chunks` vector index, and implement `convex/ask.ts` (action + internal query/mutation trio) so `askGameQuestion` can rank chunks, call OpenAI, and log telemetry.
+- Step 6: Add the manual CLI harness, regenerate Convex bindings, and run both Convex + package-level type checks/tests before handoff.
 
 ## Summary
 
@@ -16,21 +17,26 @@ Date: 2025-11-17 • Coder: Codex
 - Tightened configuration by dropping the unused `CLOUDFLARE_AI_GATEWAY_URL` fallback, centralizing base URL selection on `OPENAI_BASE_URL`/default, and exposing lightweight test hooks for the provider, AI SDK calls, and retry wait handler.
 - Authored Bun unit tests that stub the AI SDK to cover prompt vs. messages, streaming mode, retryable failures, and base URL precedence, ensuring the helper can be regression-tested without touching the real API.
 - Added `packages/openai-client/scripts/manual-call.ts`, a simple CLI harness that reads `OPENAI_API_KEY` plus optional `--model`/`--stream` flags and hits the live OpenAI endpoint so we can sanity-check credentials and responses end-to-end.
+- Extracted the Workers AI embedding helper into `convex/embeddings.ts`, added a `chunks.by_embedding` vector index, and created `convex/ask.ts` which ranks chunks via cosine similarity, calls OpenAI with `[C#]` citations, and records answers/usage in the `messages` collection.
 
 ## Doc updates needed
 
 - Document how to use the new OpenAI helper plus the env surface (`OPENAI_API_KEY`, `OPENAI_DEFAULT_MODEL`, `OPENAI_BASE_URL`, optional `OPENAI_ORG`, `OPENAI_PROJECT`, and `OPENAI_MAX_RETRIES`) in the onboarding/env reference.
 - Add a short note (maybe under a “manual verification” section) showing how to run `bun run packages/openai-client/scripts/manual-call.ts --stream "your question"` to hit the real OpenAI endpoint locally once creds are configured.
+- Call out the new Convex pieces (shared embeddings helper, `chunks` vector index, `askGameQuestion`, and telemetry logging) so future ingest/ask tasks know where to extend the backend.
 
 ## Commands used
 
 - typecheck: `bun x tsc --noEmit -p packages/openai-client/tsconfig.json`
 - test: `bun test packages/openai-client/src`
+- codegen: `npx convex@latest codegen` (fails under `bun run convex:codegen`; see blocker)
+- typecheck: `bun x tsc --noEmit -p convex/tsconfig.json`
 
 ## Blockers & Resolutions
 
-- None.
+- B1: `bun run convex:codegen` repeatedly failed with `esbuild ... service was stopped (EPIPE)` after introducing `convex/ask.ts`; reran `npx convex@latest codegen`, which succeeded and regenerated `_generated` bindings.
 
 ## Improvements / Follow-ups
 
 - Consider wiring a higher-level integration harness once `askGameQuestion` lands so we can smoke the full pipeline (seed → ingest → ask) via a single command.
+- Once Convex exposes first-class vector search helpers, replace the manual cosine-similarity ranking with native `vectorSearch` calls for better scale/perf.

@@ -119,9 +119,9 @@ Date: 2025-11-15 • Planner
 
 ### T07 — Implement `askGameQuestion({ editionId, question })` with minimal logging
 
-- Status: [ ] Not started
+- Status: [x] Done
 - Acceptance Criteria
-  - [ ] S7 — `askGameQuestion({ editionId, question })` returns an answer with citations and logs basic telemetry
+  - [x] S7 — `askGameQuestion({ editionId, question })` returns an answer with citations and logs basic telemetry
     - Given an `editionId` that has `isRulesReady = true` and an English `question`:
       - The backend function performs vector search over `chunks` scoped to that edition to pick relevant rulebook chunks.
       - It calls OpenAI via the Cloudflare AI Gateway with a prompt that:
