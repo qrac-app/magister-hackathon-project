@@ -18,12 +18,13 @@ Date: 2025-11-17 • Coder: Codex
 - Authored Bun unit tests that stub the AI SDK to cover prompt vs. messages, streaming mode, retryable failures, and base URL precedence, ensuring the helper can be regression-tested without touching the real API.
 - Added `packages/openai-client/scripts/manual-call.ts`, a simple CLI harness that reads `OPENAI_API_KEY` plus optional `--model`/`--stream` flags and hits the live OpenAI endpoint so we can sanity-check credentials and responses end-to-end.
 - Extracted the Workers AI embedding helper into `convex/embeddings.ts`, added a `chunks.by_embedding` vector index, and created `convex/ask.ts` which ranks chunks via cosine similarity, calls OpenAI with `[C#]` citations, and records answers/usage in the `messages` collection.
+- Added `scripts/run-f001-harness.ts`, a Bun CLI that sequentially runs `seedGame`, `ingestRulebook`, and `askGameQuestion` (with configurable sample questions) against the deployment referenced by `CONVEX_URL`.
 
 ## Doc updates needed
 
 - Document how to use the new OpenAI helper plus the env surface (`OPENAI_API_KEY`, `OPENAI_DEFAULT_MODEL`, `OPENAI_BASE_URL`, optional `OPENAI_ORG`, `OPENAI_PROJECT`, and `OPENAI_MAX_RETRIES`) in the onboarding/env reference.
 - Add a short note (maybe under a “manual verification” section) showing how to run `bun run packages/openai-client/scripts/manual-call.ts --stream "your question"` to hit the real OpenAI endpoint locally once creds are configured.
-- Call out the new Convex pieces (shared embeddings helper, `chunks` vector index, `askGameQuestion`, and telemetry logging) so future ingest/ask tasks know where to extend the backend.
+- Call out the new Convex pieces (shared embeddings helper, `chunks` vector index, `askGameQuestion`, telemetry logging, and the harness script) so future ingest/ask tasks know where to extend the backend.
 
 ## Commands used
 

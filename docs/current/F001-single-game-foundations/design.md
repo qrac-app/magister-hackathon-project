@@ -137,16 +137,16 @@ Date: 2025-11-15 • Planner
 
 ### T07 — Dev harness to run F001 end-to-end
 
-- Status: [ ] Not started
+- Status: [x] Done
 - Acceptance Criteria
-  - [ ] S7 — Dev harness validates the single-game flow
+  - [x] S7 — Dev harness validates the single-game flow
     - A simple dev-only script or Convex action exists that:
       - Runs the seed action once for Game #1 (if not already seeded).
       - Runs `ingestRulebook` for the rulebook document.
       - Calls `askGameQuestion` for at least 2–3 representative rules questions and prints their answers + citations for manual inspection.
     - Running this harness from the dev environment is documented (at least in a short note or README entry) so future coders can reproduce the F001 flow end-to-end on their machine.
 - Desired Output (optional)
-  - A documented dev command or Convex action name that team members can run to validate the F001 flow end-to-end for Game #1.
+  - Added `scripts/run-f001-harness.ts`. Run with `CONVEX_URL=<https://deployment.convex.cloud> bun run scripts/run-f001-harness.ts [--questions="q1;q2;..."]` to seed, ingest, and ask the canonical sample questions end-to-end.
 
 ## Optional Notes
 
