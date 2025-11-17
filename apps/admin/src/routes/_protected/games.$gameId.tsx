@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query'
 import { convexQuery } from '@convex-dev/react-query'
 import { useMutation } from 'convex/react'
 import { api } from '#convex/_generated/api'
+import type { Id } from '#convex/_generated/dataModel'
 import { getSessionToken } from '@/lib/auth'
 import { useState } from 'react'
 import {
@@ -27,6 +28,7 @@ export const Route = createFileRoute('/_protected/games/$gameId')({
 function GameDetailPage() {
   const { gameId } = Route.useParams()
   const token = getSessionToken() || ''
+  const editionId = gameId as Id<'gameEditions'>
   
   // State for candidate selection
   const [selectedRulebookUrl, setSelectedRulebookUrl] = useState<string | null>(null)
@@ -35,7 +37,7 @@ function GameDetailPage() {
   const { data, isLoading, error, refetch } = useQuery(
     convexQuery(api.adminGameDetails.adminGetGameDetails, {
       token,
-      editionId: gameId as any, // TanStack Router ensures this is a valid ID
+      editionId,
     })
   )
 
@@ -63,7 +65,7 @@ function GameDetailPage() {
     try {
       await approveEditionSources({
         token,
-        editionId: gameId as any,
+        editionId,
         rulebookUrl: selectedRulebookUrl,
         forumUrls: selectedForumUrls.length > 0 ? selectedForumUrls : undefined,
       })
@@ -275,7 +277,7 @@ function GameDetailPage() {
                 .filter((c) => c.type === 'rulebook')
                 .map((candidate, idx) => (
                   <label
-                    key={idx}
+                    key={candidate.url ?? `rulebook-${idx}`}
                     className="flex items-center gap-4 p-4 bg-slate-900/50 rounded-lg border border-slate-700 hover:border-cyan-500 cursor-pointer transition-colors"
                   >
                     <input
@@ -321,7 +323,7 @@ function GameDetailPage() {
                   .filter((c) => c.type === 'bgg_forum')
                   .map((candidate, idx) => (
                     <label
-                      key={idx}
+                      key={candidate.url ?? `forum-${idx}`}
                       className="flex items-center gap-4 p-4 bg-slate-900/50 rounded-lg border border-slate-700 hover:border-cyan-500 cursor-pointer transition-colors"
                     >
                       <input
@@ -363,6 +365,7 @@ function GameDetailPage() {
               )}
             </div>
             <button
+              type="button"
               onClick={handleApprove}
               disabled={!selectedRulebookUrl || isApproving}
               className="flex items-center gap-2 px-6 py-3 bg-cyan-500 hover:bg-cyan-600 disabled:bg-slate-600 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition-colors shadow-lg shadow-cyan-500/20 disabled:shadow-none"
@@ -426,4 +429,3 @@ function GameDetailPage() {
     </div>
   )
 }
-

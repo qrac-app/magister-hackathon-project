@@ -65,20 +65,19 @@ function RouteComponent() {
   const [showTrace, setShowTrace] = useState<Record<string, boolean>>({})
   const [spanOps, setSpanOps] = useState<Record<string, string>>({})
   const [demoStep, setDemoStep] = useState(0)
-  const [replayEvents, setReplayEvents] = useState<string[]>([])
+  const [, setReplayEvents] = useState<string[]>([])
   const [copiedSpan, setCopiedSpan] = useState<string | null>(null)
-  const startTimeRef = useRef<string>('')
+  const startTimeRef = useRef<number | null>(null)
 
   useEffect(() => {
     // Set initial timestamp only once on client
     if (!startTimeRef.current) {
-      startTimeRef.current = new Date().toISOString()
+      startTimeRef.current = Date.now()
     }
 
-    if (demoStep > 0) {
+    if (demoStep > 0 && startTimeRef.current !== null) {
       const secondsElapsed = (
-        (new Date().getTime() - new Date(startTimeRef.current).getTime()) /
-        1000
+        (Date.now() - startTimeRef.current) / 1000
       ).toFixed(1)
       setReplayEvents((prev) => [
         ...prev,
@@ -193,19 +192,15 @@ function RouteComponent() {
 
   return (
     <>
-      <style
-        dangerouslySetInnerHTML={{
-          __html: `
-          @keyframes fadeOut {
-            from { opacity: 1; transform: translateY(0); }
-            to { opacity: 0; transform: translateY(-10px); }
-          }
-          .animate-fade-out {
-            animation: fadeOut 2s ease-out forwards;
-          }
-        `,
-        }}
-      />
+      <style>{`
+        @keyframes fadeOut {
+          from { opacity: 1; transform: translateY(0); }
+          to { opacity: 0; transform: translateY(-10px); }
+        }
+        .animate-fade-out {
+          animation: fadeOut 2s ease-out forwards;
+        }
+      `}</style>
       <div
         className="min-h-[calc(100vh-32px)] text-white p-8"
         style={{

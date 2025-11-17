@@ -8,7 +8,7 @@ import { useQuery } from '@tanstack/react-query'
 import { convexQuery } from '@convex-dev/react-query'
 import { api } from '#convex/_generated/api'
 import { getSessionToken } from '@/lib/auth'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react'
 
 type SortKey = 'popularityScore' | 'lastUpdated' | 'state' | 'name'
@@ -30,6 +30,7 @@ export const Route = createFileRoute('/_protected/queue')({
 
 function QueuePage() {
   const token = getSessionToken() || ''
+  const filterSelectId = useId()
   const [sortBy, setSortBy] = useState<SortKey>('popularityScore')
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc')
   const [filterByState, setFilterByState] = useState<StateFilter>(null)
@@ -115,8 +116,11 @@ function QueuePage() {
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-3xl font-bold text-white">Game Queue</h1>
         <div className="flex items-center gap-4">
-          <label className="text-gray-400 text-sm">Filter by state:</label>
+          <label className="text-gray-400 text-sm" htmlFor={filterSelectId}>
+            Filter by state:
+          </label>
           <select
+            id={filterSelectId}
             value={filterByState || 'all'}
             onChange={(e) =>
               setFilterByState(
@@ -145,6 +149,7 @@ function QueuePage() {
               <tr className="text-left text-gray-400 text-sm">
                 <th className="px-4 py-3">
                   <button
+                    type="button"
                     onClick={() => handleSort('name')}
                     className="flex items-center gap-2 hover:text-cyan-400 transition-colors"
                   >
@@ -154,6 +159,7 @@ function QueuePage() {
                 </th>
                 <th className="px-4 py-3">
                   <button
+                    type="button"
                     onClick={() => handleSort('popularityScore')}
                     className="flex items-center gap-2 hover:text-cyan-400 transition-colors"
                   >
@@ -165,6 +171,7 @@ function QueuePage() {
                 <th className="px-4 py-3">Queries (7d)</th>
                 <th className="px-4 py-3">
                   <button
+                    type="button"
                     onClick={() => handleSort('state')}
                     className="flex items-center gap-2 hover:text-cyan-400 transition-colors"
                   >
@@ -175,6 +182,7 @@ function QueuePage() {
                 <th className="px-4 py-3">Progress</th>
                 <th className="px-4 py-3">
                   <button
+                    type="button"
                     onClick={() => handleSort('lastUpdated')}
                     className="flex items-center gap-2 hover:text-cyan-400 transition-colors"
                   >
@@ -262,4 +270,3 @@ function QueuePage() {
     </div>
   )
 }
-
