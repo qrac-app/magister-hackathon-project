@@ -17,7 +17,7 @@ export default function AlphaHeader({
 }: AlphaHeaderProps) {
   return (
     <header
-      className="fixed left-0 right-0 top-0 border-b border-white/10 bg-slate-950/90 backdrop-blur-md"
+      className="fixed left-0 right-0 top-0 border-b border-white/10"
       style={{ zIndex: 'var(--z-header)' }}
     >
       <div className="relative flex items-center justify-center px-4 py-3">
