@@ -1,0 +1,15 @@
+{
+  "name": "@magister/firecrawl",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "files": [
+    "src"
+  ],
+  "dependencies": {
+    "@mendable/firecrawl-js": "^1.0.0"
+  }
+}
+
