@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "modules": [
+    {
+      "name": "web",
+      "root": "apps/web",
+      "purpose": "End-user Web app (TanStack Start + Convex)"
+    },
+    {
+      "name": "admin",
+      "root": "apps/admin",
+      "purpose": "Admin app for magister operations"
+    }
+  ],
+  "allow": {
+    "web": [],
+    "admin": []
+  },
+  "patterns": {
+    "webRoutes": "apps/web/src/router.tsx",
+    "adminRoutes": "apps/admin/src/router.tsx",
+    "tests": "**/*.{test,spec}.{ts,tsx,js}",
+    "configs": "**/{package.json,tsconfig*.json,bunfig.toml}"
+  }
+}

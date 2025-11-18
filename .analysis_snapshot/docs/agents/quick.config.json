@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "limits": {},
+  "escalateIf": {
+    "touchesPublicAPI": true,
+    "addsDependency": true,
+    "touchesMigrations": true,
+    "changesConfig": true
+  }
+}
